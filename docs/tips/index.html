@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究開発 × AIエージェント Tips集</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --surface2: #232640;
+    --border: #2e3348;
+    --text: #e2e4ed;
+    --text-dim: #8b90a8;
+    --blue: #5b8def;
+    --blue-dim: #3b5998;
+    --green: #4ade80;
+    --green-dim: #166534;
+    --amber: #fbbf24;
+    --amber-dim: #92400e;
+    --red: #f87171;
+    --purple: #a78bfa;
+    --cyan: #22d3ee;
+    --pink: #f472b6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  .hero {
+    background: linear-gradient(135deg, #1a1d2e 0%, #0f1117 50%, #1a2744 100%);
+    padding: 4rem 2rem 3rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: 2.2rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .hero .sub { color: var(--text-dim); font-size: 0.95rem; }
+  .hero .badge-row { margin-top: 1.2rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; padding: 0.25em 0.7em;
+    border-radius: 999px; font-size: 0.72rem; font-weight: 500;
+    border: 1px solid var(--border);
+  }
+  .badge-blue  { background: rgba(91,141,239,0.15); color: var(--blue); border-color: var(--blue-dim); }
+  .badge-green { background: rgba(74,222,128,0.15); color: var(--green); border-color: var(--green-dim); }
+  .badge-amber { background: rgba(251,191,36,0.15); color: var(--amber); border-color: var(--amber-dim); }
+
+  /* ── Layout ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* ── Category nav ── */
+  .cat-nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(15,17,23,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.8rem 0; overflow-x: auto;
+  }
+  .cat-nav-inner {
+    max-width: 900px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: 0.4rem; white-space: nowrap;
+  }
+  .cat-link {
+    color: var(--text-dim); text-decoration: none;
+    padding: 0.35rem 0.8rem; border-radius: 6px;
+    font-size: 0.78rem; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .cat-link:hover { background: var(--surface); color: var(--text); }
+
+  /* ── Section ── */
+  .section { padding: 3rem 0 1rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin-bottom: 1.5rem; padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 2.2rem; height: 2.2rem; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .section-header h2 { font-size: 1.25rem; font-weight: 700; }
+  .section-header .count {
+    margin-left: auto; font-size: 0.75rem; color: var(--text-dim);
+    background: var(--surface); padding: 0.2em 0.6em; border-radius: 999px;
+  }
+
+  /* ── Tip card ── */
+  .tip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .tip:hover { border-color: var(--blue-dim); }
+  .tip-header {
+    padding: 1rem 1.3rem 0.6rem;
+    display: flex; align-items: flex-start; gap: 0.7rem;
+  }
+  .tip-num {
+    min-width: 2rem; height: 2rem;
+    background: var(--surface2); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: var(--blue);
+    flex-shrink: 0;
+  }
+  .tip-title { font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .tip-body { padding: 0 1.3rem 1.2rem; }
+  .tip-body p { font-size: 0.88rem; color: var(--text-dim); margin-bottom: 0.6rem; }
+
+  /* ── Prompt block ── */
+  .prompt-block {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; margin: 0.6rem 0;
+    overflow: hidden;
+  }
+  .prompt-label {
+    background: var(--surface2);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.68rem; font-weight: 500;
+    color: var(--text-dim);
+    display: flex; align-items: center; gap: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .prompt-label .tool-tag {
+    padding: 0.1em 0.4em; border-radius: 3px;
+    font-size: 0.65rem;
+  }
+  .tag-copilot { background: rgba(91,141,239,0.2); color: var(--blue); }
+  .tag-claude  { background: rgba(167,139,250,0.2); color: var(--purple); }
+  .tag-both    { background: rgba(74,222,128,0.2); color: var(--green); }
+  .prompt-code {
+    padding: 0.8rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem; line-height: 1.6;
+    color: var(--text); white-space: pre-wrap;
+  }
+  .prompt-code .hl { color: var(--cyan); }
+  .prompt-code .hl2 { color: var(--green); }
+  .prompt-code .hl3 { color: var(--amber); }
+  .prompt-code .dim { color: var(--text-dim); }
+
+  /* ── Before/After ── */
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0.5rem; margin: 0.6rem 0;
+  }
+  .compare-bad, .compare-good {
+    padding: 0.7rem 0.9rem; border-radius: 8px;
+    font-size: 0.8rem; line-height: 1.5;
+  }
+  .compare-bad {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.2);
+  }
+  .compare-good {
+    background: rgba(74,222,128,0.08);
+    border: 1px solid rgba(74,222,128,0.2);
+  }
+  .compare-label {
+    font-size: 0.68rem; font-weight: 700;
+    margin-bottom: 0.3rem; display: block;
+  }
+  .compare-bad .compare-label { color: var(--red); }
+  .compare-good .compare-label { color: var(--green); }
+
+  /* ── Tag pills ── */
+  .tags { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-top: 0.5rem; }
+  .tag {
+    font-size: 0.68rem; padding: 0.15em 0.5em;
+    border-radius: 4px; background: var(--surface2);
+    color: var(--text-dim);
+  }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; padding: 0; margin: 0.5rem 0; }
+  .checklist li {
+    padding: 0.25rem 0 0.25rem 1.5rem;
+    position: relative; font-size: 0.85rem;
+  }
+  .checklist li::before {
+    content: ''; position: absolute; left: 0; top: 0.55rem;
+    width: 0.7rem; height: 0.7rem; border-radius: 3px;
+    border: 1.5px solid var(--blue);
+  }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--text-dim); font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 1.5rem; }
+    .compare { grid-template-columns: 1fr; }
+    .container { padding: 0 1rem; }
+  }
+  @media print {
+    body { background: #fff; color: #111; }
+    .cat-nav { display: none; }
+    .tip { border-color: #ddd; break-inside: avoid; }
+    .prompt-block { background: #f5f5f5; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ Hero ═══ -->
+<div class="hero">
+  <h1>研究開発 × AIエージェント<br>実践Tips 200選</h1>
+  <p class="sub">GitHub Copilot / Claude Code で研究を加速するための具体的テクニック</p>
+  <div class="badge-row">
+    <span class="badge badge-blue">データ解析</span>
+    <span class="badge badge-green">図表・可視化</span>
+    <span class="badge badge-amber">統計解析</span>
+    <span class="badge badge-blue">プロンプト術</span>
+    <span class="badge badge-green">環境構築</span>
+    <span class="badge badge-amber">Git管理</span>
+  </div>
+</div>
+
+<!-- ═══ Nav ═══ -->
+<nav class="cat-nav">
+  <div class="cat-nav-inner">
+    <a class="cat-link" href="#mindset">基本姿勢</a>
+    <a class="cat-link" href="#prompt">プロンプト術</a>
+    <a class="cat-link" href="#env">環境構築</a>
+    <a class="cat-link" href="#preprocess">データ前処理</a>
+    <a class="cat-link" href="#stats">統計解析</a>
+    <a class="cat-link" href="#viz">図表・可視化</a>
+    <a class="cat-link" href="#jupyter">Jupyter活用</a>
+    <a class="cat-link" href="#git">Git管理</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 1. 基本姿勢 (tips 1-8) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="mindset">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(91,141,239,0.15)">&#x1F3AF;</div>
+    <h2>基本姿勢 ─ AIエージェントとの付き合い方</h2>
+    <span class="count">8 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">01</div><div class="tip-title">AIは「超高速な新人研究助手」と思え</div></div>
+    <div class="tip-body">
+      <p>コードは速く書けるが、研究の文脈は知らない。「何をすべきか」を決めるのは人間の仕事。AIには「どうやるか」を任せる。研究の判断を委ねてはいけない。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 丸投げ</span>「このデータを解析して」</div>
+        <div class="compare-good"><span class="compare-label">OK: 判断は人間</span>「SA群とSB群のk_obsをWelch t検定で比較して。正規性と等分散性の確認も含めて。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">02</div><div class="tip-title">「1回の指示で1つのこと」が鉄則</div></div>
+    <div class="tip-body">
+      <p>「データを読み込んで前処理して統計検定して図を作ってCSVに保存して」はNG。各ステップを分けて指示する方が、結果の品質と修正しやすさが段違い。失敗時のデバッグも容易になる。</p>
+      <div class="tags">
+        <span class="tag">品質向上</span>
+        <span class="tag">デバッグ容易</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">03</div><div class="tip-title">生成コードは「下書き」であり「完成品」ではない</div></div>
+    <div class="tip-body">
+      <p>AIが書いたコードをそのまま使わない。特に統計検定の選択、p値の解釈、引用文献は必ず人間が検証する。検証せずに使うのは研究不正と同等のリスク。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">04</div><div class="tip-title">「なぜそうしたか」をAIに説明させる</div></div>
+    <div class="tip-body">
+      <p>コードだけ受け取ると検証できない。「なぜこの検定を選んだか」「なぜこのパラメータか」を説明させることで間違いに気づける。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>理由も要求する</div>
+        <pre class="prompt-code">SA群とSB群を比較する適切な統計検定を選んで実行して。
+<span class="hl2">選んだ検定の根拠と、仮定が満たされているかの確認結果も説明して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">05</div><div class="tip-title">AIが「確実に正しい」と言ったら疑え</div></div>
+    <div class="tip-body">
+      <p>AIが不正確な情報を生成する際に確信表現を使う確率は高い。「definitely」「certainly」「間違いなく」が出たらむしろ警戒する。自信満々なほど検証が必要。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">06</div><div class="tip-title">エラーが出たらまず自分で読め</div></div>
+    <div class="tip-body">
+      <p>エラーメッセージをそのままAIに投げる前に、自分で一度読む。原因が明白なら自分で直す方が早い。AIに頼む場合もエラーの文脈（何をしようとしていたか）を添える。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 丸投げ</span>「エラーが出た。直して」</div>
+        <div class="compare-good"><span class="compare-label">OK: 文脈付き</span>「experiment_001.csv の前処理で KeyError: 'absorbance' が出た。カラム名が metadata.md と異なるかもしれない。確認して修正して。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">07</div><div class="tip-title">再現性を常に意識する</div></div>
+    <div class="tip-body">
+      <p>AIに生成させたコードでも再現性が最重要。乱数シード固定、環境のバージョン記録、データの不変性を常に確保する。「動けばいい」ではなく「誰でも再現できるか」を基準にする。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">08</div><div class="tip-title">AIとの対話を研究ログとして残す</div></div>
+    <div class="tip-body">
+      <p>重要な判断（検定手法の選択、外れ値除去の基準など）をAIと議論した場合、その要約を <code>docs/decisions/</code> に記録する。将来の自分やチームメンバーが「なぜこの方法を選んだか」を追跡できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>判断記録の作成</div>
+        <pre class="prompt-code">今の議論をまとめて docs/decisions/2026-03-stats-method.md に保存して。
+含める内容:
+- <span class="hl">検討した選択肢</span>（t検定 vs Mann-Whitney）
+- <span class="hl2">選択理由</span>（正規性が棄却されたため）
+- <span class="hl3">残る注意点</span>（サンプルサイズが小さい）</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 2. プロンプト術 (tips 9-22) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="prompt">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15)">&#x1F4AC;</div>
+    <h2>プロンプト術 ─ AIへの指示の出し方</h2>
+    <span class="count">14 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">09</div><div class="tip-title">「背景→手順→出力」の3段構成で指示する</div></div>
+    <div class="tip-body">
+      <p>曖昧な指示は曖昧な出力を生む。この3段構成を使うだけで修正回数が激減する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>テンプレート</div>
+        <pre class="prompt-code"><span class="hl3">【背景】</span>
+- 何のデータか、何を検証したいか
+
+<span class="hl3">【手順】</span>
+1. 具体的なステップを番号で
+2. 使うべき手法・ライブラリも指定
+3. 判断が必要な場面の基準も明示
+
+<span class="hl3">【出力】</span>
+- ファイル名とパスを明示
+- 形式（CSV, PNG, PDF等）を指定</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">10</div><div class="tip-title">@workspace と #file: でコンテキストを絞る（Copilot）</div></div>
+    <div class="tip-body">
+      <p>Copilotは指示されないとプロジェクト全体を見ない。@workspace で全体参照、#file: で特定ファイルをピンポイント指定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>コンテキスト指定の使い分け</div>
+        <pre class="prompt-code"><span class="dim">// 全体を見てほしいとき</span>
+<span class="hl">@workspace</span> このプロジェクトの統計解析の流れを説明して
+
+<span class="dim">// 特定ファイルを参照してほしいとき</span>
+<span class="hl">#file:data/metadata.md</span> を参照して experiment_001.csv を前処理して
+
+<span class="dim">// 選択コードについて聞きたいとき</span>
+<span class="hl">#selection</span> この関数のバグを修正して
+
+<span class="dim">// エラーの修正</span>
+<span class="hl">@terminal</span> このエラーの原因と修正方法を教えて</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">11</div><div class="tip-title">否定形より肯定形で指示する</div></div>
+    <div class="tip-body">
+      <p>「〜しないで」は曖昧になりやすい。具体的に「何をするか」を指定する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 否定形</span>「matplotlibのデフォルトスタイルを使わないで。フォントサイズが小さすぎないようにして。」</div>
+        <div class="compare-good"><span class="compare-label">OK: 肯定形</span>「styles/paper.mplstyle を適用。軸ラベル12pt、目盛り10pt、フォントはArial。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">12</div><div class="tip-title">段階的に詳細化する（プログレッシブ・プロンプティング）</div></div>
+    <div class="tip-body">
+      <p>最初は大まかに、結果を見て、詳細を指示。一発で完璧を求めない。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>3段階アプローチ</div>
+        <pre class="prompt-code"><span class="hl3">Step 1:</span> 「experiment_001.csv のEDAをして」
+      <span class="dim">→ 全体像を把握</span>
+
+<span class="hl3">Step 2:</span> 「吸光度の経時変化にスパイクがある。外れ値を除去して」
+      <span class="dim">→ 問題点を修正</span>
+
+<span class="hl3">Step 3:</span> 「クリーニング済みデータでk_obsを算出して、
+       群間比較のt検定を実行して」
+      <span class="dim">→ 本題の解析へ</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">13</div><div class="tip-title">「〜のように」で既存コードのスタイルを踏襲させる</div></div>
+    <div class="tip-body">
+      <p>プロジェクト内に良いコードがすでにあるなら、それを参照させるのが最速。ゼロから指示するより一貫性が高い。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>既存コード参照</div>
+        <pre class="prompt-code"><span class="hl">#file:src/visualization.py</span> の plot_boxplot_comparison() と
+同じスタイルで、3群比較のバイオリンプロットを作る関数を追加して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">14</div><div class="tip-title">うまくいった指示は .md に保存して再利用する</div></div>
+    <div class="tip-body">
+      <p>毎回同じ指示を打つのは時間の無駄。Claude Codeなら <code>.claude/commands/</code>、Copilotなら settings.json の instructions に保存する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>.claude/commands/stats.md として保存</div>
+        <pre class="prompt-code"><span class="hl"># 統計検定</span>
+$ARGUMENTS で指定されたデータで以下を実行:
+1. 仮定確認（Shapiro-Wilk + Levene）
+2. 適切な検定を選択・実行
+3. 効果量と95%CIを算出
+4. results/tables/ にCSV保存
+
+<span class="dim">→ 以後 /stats data/processed/exp01.csv で呼び出し</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">15</div><div class="tip-title">サンプルデータを添えて精度を上げる</div></div>
+    <div class="tip-body">
+      <p>CSVの最初の5行をプロンプトに貼るだけで、AIのカラム理解度が跳ね上がる。metadata.md があってもこのテクニックは有効。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>サンプルデータを添える</div>
+        <pre class="prompt-code">以下のCSVデータを前処理して:
+
+<span class="hl2">time_s,absorbance_450,temperature_c,replicate
+0,0.052,80.1,1
+30,0.089,80.0,1
+60,0.134,80.1,1
+90,0.187,80.0,1
+120,0.245,80.1,1</span>
+
+全1200秒、30秒間隔、3レプリケート。
+吸光度の自然対数をとり、初期直線部分で回帰してk_obsを算出して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">16</div><div class="tip-title">出力形式を具体的に指定する</div></div>
+    <div class="tip-body">
+      <p>「結果を出して」ではなく、ファイル名・形式・保存先を明示する。AIが勝手にprint文だけのコードを書くのを防げる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>出力指定の例</div>
+        <pre class="prompt-code">結果を以下の形式で出力して:
+- 検定結果: <span class="hl">results/tables/ttest_SA_vs_SB.csv</span>
+  カラム: group1, group2, statistic, p_value, cohens_d, ci_lower, ci_upper
+- 要約テキスト: <span class="hl">results/summary.txt</span>
+- 図: <span class="hl">results/figures/comparison_boxplot.pdf</span> + <span class="hl">.png</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">17</div><div class="tip-title">制約条件を先に伝える</div></div>
+    <div class="tip-body">
+      <p>使ってよいライブラリ、Pythonバージョン、実行環境の制約は最初に伝える。後から「実はnumpy 1.xしか使えない」と言うと全て書き直しになる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>制約先行</div>
+        <pre class="prompt-code"><span class="hl3">【制約】</span>
+- Python 3.11、numpy &lt; 2.0
+- GPU なし（CPU only）
+- メモリ 16GB（データサイズ: 約2GB）
+
+この制約で experiment_003.csv の主成分分析を実行して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">18</div><div class="tip-title">複雑な解析は「計画→実行」の2フェーズに分ける</div></div>
+    <div class="tip-body">
+      <p>まずコードを書かずに計画を立てさせ、人間がレビューしてから実装に進む。遠回りに見えて実は最短ルート。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>計画フェーズ</div>
+        <pre class="prompt-code"><span class="hl3">Phase 1: 計画（コードを書かない）</span>
+「4温度条件×3レプリケートのデータがある。
+ 温度の主効果を検定し、活性化エネルギーを算出したい。
+ 解析計画をステップごとに提案して。<span class="hl">コードはまだ書かないで。</span>」
+
+<span class="dim">→ 計画をレビュー・修正</span>
+
+<span class="hl3">Phase 2: 実行</span>
+「上記の計画の Step 1-3 を実装して。」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">19</div><div class="tip-title">Claude Code では CLAUDE.md にプロジェクト規約を書く</div></div>
+    <div class="tip-body">
+      <p>Claude Code はセッション開始時に CLAUDE.md を自動的に読む。ここにコーディング規約、禁止事項、フォルダ構造を書いておけば、毎回の指示量が大幅に減る。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>CLAUDE.md の例</div>
+        <pre class="prompt-code"><span class="hl"># プロジェクト規約</span>
+- data/raw/ は絶対に変更しない
+- 乱数 seed=42 を必ず使う
+- 型ヒント必須、docstring は NumPy スタイル
+- テストは tests/ に pytest で書く
+- 図は PDF + PNG 両方で保存
+
+<span class="hl2"># フォルダ構造</span>
+data/raw/      → 生データ（変更禁止）
+data/processed/→ 前処理済みデータ
+src/           → 再利用可能なモジュール
+scripts/       → 実行スクリプト
+results/       → 出力結果</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">20</div><div class="tip-title">エラー修正時は「症状＋期待する動作」を伝える</div></div>
+    <div class="tip-body">
+      <p>エラーメッセージだけ貼るのではなく、「何が起きて」「何が正しい動作か」を伝えると修正精度が上がる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>エラー修正の頼み方</div>
+        <pre class="prompt-code"><span class="hl3">【症状】</span>
+remove_outliers() が空のDataFrameを返す
+
+<span class="hl3">【期待】</span>
+3SDを超える行だけ除去し、残りの行を返す
+
+<span class="hl3">【エラー出力】</span>
+ValueError: cannot reindex from a duplicate axis
+
+<span class="hl3">【データの例】</span>
+入力: 100行 → 出力: 0行（本来は95行程度のはず）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">21</div><div class="tip-title">長いプロンプトはMarkdownで構造化する</div></div>
+    <div class="tip-body">
+      <p>箇条書き、見出し、コードブロックを使うと、AIの解釈精度が上がる。べた書きの長文よりも構造化されたMarkdownの方が確実に意図が伝わる。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: べた書き</span>「SA群とSB群のk_obsの比較をしたいんだけど正規性を確認してからt検定かMann-Whitneyか選んで効果量も出して図も作って欲しい」</div>
+        <div class="compare-good"><span class="compare-label">OK: 構造化</span>「## 目的\nSA群 vs SB群のk_obs比較\n## 手順\n1. Shapiro-Wilk検定\n2. 結果に応じてt検定 or Mann-Whitney\n3. Cohen's d算出\n## 出力\n- results/tables/comparison.csv\n- results/figures/boxplot.pdf」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">22</div><div class="tip-title">Copilot の Agent Mode でマルチステップを自動実行</div></div>
+    <div class="tip-body">
+      <p>Copilot Agent Mode はファイル作成、コマンド実行、テストを自動で繋げる。大きなタスクを一括で処理させるときに有効。ただし各ステップの出力は必ず確認する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot Agent Mode</span>パイプライン一括構築</div>
+        <pre class="prompt-code"><span class="hl">@workspace</span>
+
+新しい実験データ experiment_004.csv が data/raw/ に追加された。
+以下を一括で実行して:
+
+1. data/metadata.md にデータ仕様を追記
+2. src/dataset.py に読み込みパターンを追加
+3. scripts/run_stats.py に新しい比較を追加
+4. <span class="hl2">make data && make stats</span> を実行
+5. 結果をまとめてレポート</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 3. 環境構築 (tips 23-35) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="env">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(34,211,238,0.15)">&#x2699;</div>
+    <h2>環境構築 ─ AIが最大限動ける土台を作る</h2>
+    <span class="count">13 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">23</div><div class="tip-title">最初の10分で copilot-instructions.md を書け</div></div>
+    <div class="tip-body">
+      <p>プロジェクトを始めたら、コードを書く前にまず指示ファイルを作る。たった20行でもAIの出力品質が劇的に変わる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>最小限の .github/copilot-instructions.md</div>
+        <pre class="prompt-code"><span class="hl">## コマンド</span>
+- `make data` — 前処理実行
+- `make test` — テスト実行
+
+<span class="hl">## データ規約</span>
+- data/raw/ は変更禁止
+- seed=42 を使用
+
+<span class="hl">## 用語</span>
+- SA: 処理群  SB: 対照群
+- k_obs: 観測速度定数 (s⁻¹)</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">24</div><div class="tip-title">metadata.md はデータの「取扱説明書」</div></div>
+    <div class="tip-body">
+      <p>CSVのカラム名だけではAIは単位も条件もわからない。metadata.md に書いておけば「#file:metadata.md を参照して」の一言でAIが全て理解する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>metadata.md の雛形</div>
+        <pre class="prompt-code"><span class="hl"># experiment_001.csv</span>
+| カラム | 型 | 単位 | 説明 |
+|--------|------|------|------|
+| time_s | float | s | 経過時間 |
+| absorbance_450 | float | AU | 450nm吸光度 |
+| temperature_c | float | ℃ | 反応温度 |
+| replicate | int | - | レプリケート番号(1-3) |
+
+<span class="hl2">## 既知の問題</span>
+- replicate 2 の t=600s にスパイクあり
+- temperature_c は ±0.2℃ の誤差あり</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">25</div><div class="tip-title">フォルダ構造は最初に決めて指示ファイルに記載する</div></div>
+    <div class="tip-body">
+      <p>AIがファイルを保存する先がバラバラにならないよう、フォルダ構造を明示的に定義する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>推奨フォルダ構造</div>
+        <pre class="prompt-code"><span class="hl">project/</span>
+├── data/
+│   ├── raw/          <span class="dim"># 生データ（変更禁止）</span>
+│   ├── processed/    <span class="dim"># 前処理済み</span>
+│   └── metadata.md   <span class="dim"># データ説明</span>
+├── src/              <span class="dim"># 再利用モジュール</span>
+├── scripts/          <span class="dim"># 実行スクリプト</span>
+├── notebooks/        <span class="dim"># 探索用ノートブック</span>
+├── results/
+│   ├── figures/      <span class="dim"># 図（PDF+PNG）</span>
+│   └── tables/       <span class="dim"># 統計結果CSV</span>
+├── tests/            <span class="dim"># テストコード</span>
+└── papers/           <span class="dim"># 論文原稿</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">26</div><div class="tip-title">copilot-instructions.md は「育てる」もの</div></div>
+    <div class="tip-body">
+      <p>最初は20行でいい。AIに毎回同じ修正をさせていることに気づいたら、その指示を追加する。不要になった指示は削除。月1回は棚卸しする。</p>
+      <div class="tags">
+        <span class="tag">目安: 120-200行</span>
+        <span class="tag">コードから推論できる情報は書かない</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">27</div><div class="tip-title">copilot-instructions.md を書きすぎない</div></div>
+    <div class="tip-body">
+      <p>コンテキストファイルが長すぎるとAIの処理効率が下がる。コードから推論できる情報（「Pythonを使います」「pandasをインポートして」等）は書かない。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 書きすぎ</span>「Pythonを使います。pandasをインポートしてください。DataFrameを使ってCSVを読みます。」</div>
+        <div class="compare-good"><span class="compare-label">OK: 推論できない情報のみ</span>「data/raw/ は変更禁止。カラム単位: time_s, conc_mm。seed=42。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">28</div><div class="tip-title">VS Code settings.json でカテゴリ別に指示を管理（Copilot）</div></div>
+    <div class="tip-body">
+      <p>Copilot独自の強み。コード生成・テスト・レビューで別々のルールを設定できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>.vscode/settings.json</div>
+        <pre class="prompt-code">{
+  <span class="hl">"github.copilot.chat.codeGeneration.instructions"</span>: [
+    { "text": "型ヒント必須。seed=42。日本語コメント。" }
+  ],
+  <span class="hl">"github.copilot.chat.testGeneration.instructions"</span>: [
+    { "text": "pytest。境界条件と欠損値のテスト必須。" }
+  ],
+  <span class="hl">"github.copilot.chat.reviewSelection.instructions"</span>: [
+    { "text": "統計的正確性と再現性の観点でレビュー。" }
+  ]
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">29</div><div class="tip-title">config.py で定数を一元管理する</div></div>
+    <div class="tip-body">
+      <p>乱数シード、色パレット、ファイルパスを config.py に集約する。AIがハードコードした値をバラバラに埋め込むのを防ぐ。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>config.py の例</div>
+        <pre class="prompt-code"><span class="hl"># config.py</span>
+from pathlib import Path
+
+RANDOM_SEED = 42
+PROJECT_ROOT = Path(__file__).parent
+DATA_RAW = PROJECT_ROOT / "data" / "raw"
+DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
+RESULTS_DIR = PROJECT_ROOT / "results"
+
+<span class="hl2"># 色パレット（色覚配慮済み）</span>
+COLORS = {
+    "SA": "#0072B2",  <span class="dim"># 処理群: 青</span>
+    "SB": "#D55E00",  <span class="dim"># 対照群: 赤橙</span>
+    "SC": "#009E73",  <span class="dim"># 追加群: 緑</span>
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">30</div><div class="tip-title">Makefile でワークフローを自動化する</div></div>
+    <div class="tip-body">
+      <p><code>make data</code>、<code>make stats</code>、<code>make figures</code> のようにタスクを定義しておくと、AIにもワンコマンドで実行させられる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Makefile の例</div>
+        <pre class="prompt-code"><span class="hl">data</span>: data/raw/*.csv
+	python scripts/preprocess.py
+
+<span class="hl">stats</span>: data/processed/*.csv
+	python scripts/run_stats.py
+
+<span class="hl">figures</span>: results/tables/*.csv
+	python scripts/generate_figures.py
+
+<span class="hl">all</span>: data stats figures
+
+<span class="hl">clean</span>:
+	rm -rf data/processed/* results/*</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">31</div><div class="tip-title">requirements.txt と Python バージョンを固定する</div></div>
+    <div class="tip-body">
+      <p>AIが最新バージョンのAPIを使ったコードを生成して動かない、という事故を防ぐ。<code>pip freeze > requirements.txt</code> を定期的に実行する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">32</div><div class="tip-title">Claude Code のカスタムコマンドで研究タスクをテンプレート化</div></div>
+    <div class="tip-body">
+      <p><code>.claude/commands/</code> にMarkdownファイルを置くと、スラッシュコマンドとして呼び出せる。繰り返す作業をテンプレート化して効率化する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>よく使うコマンドの例</div>
+        <pre class="prompt-code"><span class="hl">/data-analysis</span> exp001.csv  <span class="dim">→ 標準的な統計解析</span>
+<span class="hl">/review-code</span>               <span class="dim">→ コードの品質レビュー</span>
+<span class="hl">/generate-figures</span>          <span class="dim">→ 全図の再生成</span>
+<span class="hl">/eda</span> experiment_003.csv    <span class="dim">→ 探索的データ分析</span>
+
+<span class="dim">.claude/commands/ にMDファイルとして保存</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">33</div><div class="tip-title">mplstyle ファイルで図のスタイルを統一する</div></div>
+    <div class="tip-body">
+      <p><code>styles/paper.mplstyle</code> を1回作れば、全ての図が統一スタイルになる。AIに毎回フォントやDPIを指示しなくて済む。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>mplstyle ファイルを作らせる</div>
+        <pre class="prompt-code">以下の仕様で styles/paper.mplstyle を作って:
+- フォント: Arial, 軸ラベル 12pt, 目盛り 10pt
+- DPI: 300
+- figsize: 3.33 x 2.5 inch（シングルカラム）
+- 線幅: 1.5pt, マーカーサイズ: 6
+- 凡例: フレーム付き、フォント 9pt
+- <span class="hl">背景色: 白</span>、グリッド: 薄グレー破線</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">34</div><div class="tip-title">実験条件が変わったら metadata.md を先に更新する</div></div>
+    <div class="tip-body">
+      <p>新しい実験データが増えたら、コードを書く前に metadata.md に条件・カラム・既知問題を追記する。AIが新データを正しく処理する前提条件になる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">35</div><div class="tip-title">.gitignore でデータとシークレットを保護する</div></div>
+    <div class="tip-body">
+      <p>大容量データやAPIキーがリポジトリに入らないよう、プロジェクト開始時に .gitignore を設定する。AIが <code>git add .</code> しても安全な状態にしておく。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>研究プロジェクト用 .gitignore</div>
+        <pre class="prompt-code"><span class="dim"># データ（大容量）</span>
+data/raw/*.csv
+data/raw/*.xlsx
+
+<span class="dim"># 生成物（再生成可能）</span>
+data/processed/
+results/figures/*.png
+__pycache__/
+
+<span class="dim"># シークレット</span>
+.env
+*.key</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 4. データ前処理 (tips 36-48) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="preprocess">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(34,211,238,0.15)">&#x1F4CA;</div>
+    <h2>データ前処理 ─ 読み込み・クリーニング・変換</h2>
+    <span class="count">13 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">36</div><div class="tip-title">EDAは「まず全体を見せて」から始める</div></div>
+    <div class="tip-body">
+      <p>解析に飛びつく前に、データの全体像を把握する。基本統計量、分布、欠損値、外れ値を一覧する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>探索的データ分析の起点</div>
+        <pre class="prompt-code"><span class="hl">@workspace #file:data/metadata.md</span>
+
+experiment_001.csv のEDAスクリプトを書いて:
+- 基本統計量（mean, std, min, max, 四分位数）
+- 各カラムの分布プロット
+- 欠損値・外れ値の可視化
+- レプリケート間の一致度
+results/figures/eda/ に保存。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">37</div><div class="tip-title">前処理パイプラインは関数チェーンで書かせる</div></div>
+    <div class="tip-body">
+      <p>1つの巨大関数ではなく、小さな関数のチェーンにすると、途中の確認・差し替えが容易になる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>パイプライン構造の指示</div>
+        <pre class="prompt-code">以下のパイプラインを個別の関数として実装して:
+
+load_raw()        <span class="dim">→ CSVを読み込み</span>
+validate_schema() <span class="dim">→ カラム名・型の確認</span>
+remove_outliers() <span class="dim">→ 外れ値除去（3SD基準）</span>
+interpolate_gaps()<span class="dim">→ 欠損値の線形補間</span>
+calc_k_obs()      <span class="dim">→ 速度定数の算出</span>
+save_processed()  <span class="dim">→ data/processed/ に保存</span>
+
+<span class="hl2">各関数は独立してテストできるように。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">38</div><div class="tip-title">「このデータ構造を理解して」で先にスキーマを共有する</div></div>
+    <div class="tip-body">
+      <p>データが複雑な場合、先にスキーマを理解させてから解析を指示すると精度が上がる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>スキーマ先行理解</div>
+        <pre class="prompt-code"><span class="hl">#file:data/metadata.md</span>
+
+まず experiment_003.csv のデータ構造を理解して。
+- どんなカラムがあるか
+- condition_id の意味
+- 既知の問題
+
+理解したら、「温度ごとにk_obsを算出して比較する」
+解析コードを書いて。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">39</div><div class="tip-title">外れ値除去は基準を明示する</div></div>
+    <div class="tip-body">
+      <p>「外れ値を除去して」だけでは基準がAI任せになる。研究分野の慣習に合った基準を指定する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 基準不明</span>「外れ値を除去して」</div>
+        <div class="compare-good"><span class="compare-label">OK: 基準明示</span>「各レプリケートで3SD基準（Grubbs検定 α=0.05）で外れ値を検出し、除去した行数と値をログに記録して」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">40</div><div class="tip-title">欠損値処理は戦略を指定する</div></div>
+    <div name="tip-body" class="tip-body">
+      <p>欠損値を無視するか、補間するか、除去するかは研究内容に依存する。AIに判断を任せず、戦略を明示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>欠損値処理の指示</div>
+        <pre class="prompt-code">experiment_001.csv の欠損値を処理して:
+
+1. <span class="hl">まず欠損パターンを報告</span>して（MCAR/MAR/MNARの判定含む）
+2. time_s に欠損がある行は<span class="hl2">除去</span>
+3. absorbance_450 の欠損は<span class="hl2">線形補間</span>（前後2点使用）
+4. 連続3点以上欠損している区間は<span class="hl3">補間せず除去</span>
+5. 処理前後の行数を表示</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">41</div><div class="tip-title">data/raw/ は絶対にAIに変更させない</div></div>
+    <div class="tip-body">
+      <p>生データを上書きすると再現不可能になる。copilot-instructions.md に「data/raw/ は変更禁止」と書き、前処理結果は必ず data/processed/ に保存する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">42</div><div class="tip-title">データ型を明示的に指定して読み込む</div></div>
+    <div class="tip-body">
+      <p>pandasの型推論に任せると、IDが数値型になったり、日付が文字列のままになったりする。dtype を明示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>型指定の読み込み</div>
+        <pre class="prompt-code">experiment_001.csv を読み込む関数を書いて。
+<span class="hl">dtype を明示的に指定:</span>
+- time_s: float64
+- absorbance_450: float64
+- temperature_c: float64
+- replicate: <span class="hl3">int（category ではなく）</span>
+- condition_id: str
+
+<span class="dim">pd.read_csv() の dtype パラメータを使うこと。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">43</div><div class="tip-title">前処理の各ステップでデータの形状を確認させる</div></div>
+    <div class="tip-body">
+      <p>パイプラインの途中で行数やカラム数が意図せず変わることがある。各ステップの入出力で shape をログに出す。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>形状確認の指示</div>
+        <pre class="prompt-code">各前処理関数の入出力で以下をログに出して:
+- <span class="hl">入力行数</span> → <span class="hl2">出力行数</span>（差分も表示）
+- 除去・補間した行の割合
+- NaN の残存数
+
+例: <span class="dim">"remove_outliers: 1200行 → 1185行 (15行除去, 1.25%)"</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">44</div><div class="tip-title">複数ファイルの一括処理はパターンを示す</div></div>
+    <div class="tip-body">
+      <p>ファイルが複数ある場合、命名規則とループ処理のパターンを指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>バッチ処理</div>
+        <pre class="prompt-code">data/raw/ 内の experiment_*.csv を全て前処理して。
+
+<span class="hl">命名規則:</span>
+  data/raw/experiment_001.csv
+  → data/processed/experiment_001_clean.csv
+
+<span class="hl2">共通処理:</span>
+  1. validate_schema() で構造確認
+  2. remove_outliers(method="3sd")
+  3. save_processed()
+
+<span class="hl3">エラーハンドリング:</span>
+  スキーマ不一致のファイルはスキップしてログに記録。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">45</div><div class="tip-title">単位変換は明示的に指示する</div></div>
+    <div class="tip-body">
+      <p>AIは単位を推測して勝手に変換することがある。変換の要否と方向を明示する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 曖昧</span>「温度データを変換して」</div>
+        <div class="compare-good"><span class="compare-label">OK: 明確</span>「temperature_c (℃) はそのまま使用。Arrhenius解析用に temperature_k = temperature_c + 273.15 を新カラムとして追加。元のカラムは残す。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">46</div><div class="tip-title">大規模データは先にサブセットで動作確認させる</div></div>
+    <div class="tip-body">
+      <p>100万行のCSVでいきなり処理を走らせると、バグ修正に毎回数分かかる。先頭1000行でコードを完成させてから全データに適用する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>サブセット先行</div>
+        <pre class="prompt-code"><span class="hl3">Step 1:</span> まず data/raw/large_dataset.csv の先頭1000行で
+        前処理パイプラインを実装・テストして。
+
+<span class="hl3">Step 2:</span> テストが通ったら、全データ（約120万行）に適用して。
+        <span class="hl">メモリ効率を考慮して chunksize=10000 で処理。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">47</div><div class="tip-title">前処理の再現性のためにログファイルを出力する</div></div>
+    <div class="tip-body">
+      <p>どのデータにどの処理を適用したか、何行除去したかをログファイルに記録する。論文のMethods記述にそのまま使える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ログ出力</div>
+        <pre class="prompt-code">前処理スクリプトに logging を追加して。
+出力先: <span class="hl">results/logs/preprocess_YYYYMMDD_HHMMSS.log</span>
+
+記録する内容:
+- 入力ファイル名とハッシュ（MD5）
+- 各ステップの処理行数
+- 除去された外れ値のインデックスと値
+- 出力ファイル名とハッシュ</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">48</div><div class="tip-title">エンコーディング問題は先に解決する</div></div>
+    <div class="tip-body">
+      <p>日本語を含むCSV（Shift_JIS、CP932）でUnicodeDecodeError が頻発する。読み込みの最初の段階でエンコーディングを指定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>エンコーディング対策</div>
+        <pre class="prompt-code">data/raw/measurement_japan.csv を読み込んで。
+<span class="hl3">このファイルは Shift_JIS エンコーディング。</span>
+
+pd.read_csv("data/raw/measurement_japan.csv",
+            <span class="hl">encoding="shift_jis"</span>)
+
+<span class="dim">不明な場合: chardet で自動検出してから読み込む</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 5. 統計解析 (tips 49-65) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="stats">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(251,191,36,0.15)">&#x1F4D0;</div>
+    <h2>統計解析 ─ 検定・仮定確認・効果量</h2>
+    <span class="count">17 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">49</div><div class="tip-title">「仮定確認→検定選択→効果量」をセットで要求する</div></div>
+    <div class="tip-body">
+      <p>AIにp値だけ出させるのは最悪手。仮定確認と効果量を必ずセットにする。copilot-instructions.md に書いておくと毎回の指示が不要。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>統計検定の正しい頼み方</div>
+        <pre class="prompt-code">SA群とSB群のk_obsを比較して。
+
+<span class="hl2">必ず以下を含めること:</span>
+1. 正規性検定（Shapiro-Wilk）の結果
+2. 等分散性検定（Levene）の結果
+3. 仮定に基づいた検定の選択理由
+4. 検定統計量とp値
+5. 効果量（Cohen's d）
+6. 95%信頼区間
+7. <span class="hl3">結果の限界や注意点</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">50</div><div class="tip-title">検定の選択フローを指示ファイルに定義する</div></div>
+    <div class="tip-body">
+      <p>毎回「正規性を確認して適切な検定を選んで」と言う代わりに、判断フローを copilot-instructions.md に書いておく。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>検定選択フロー</div>
+        <pre class="prompt-code"><span class="hl">## 2群比較の検定選択フロー</span>
+1. Shapiro-Wilk検定（各群 p > 0.05 で正規性あり）
+2. 正規性あり → Levene検定で等分散性確認
+   - 等分散 → <span class="hl2">Student t検定</span>
+   - 不等分散 → <span class="hl2">Welch t検定</span>
+3. 正規性なし → <span class="hl3">Mann-Whitney U検定</span>
+4. 必ず効果量（Cohen's d or r）と95%CIを報告</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">51</div><div class="tip-title">多重比較補正を忘れずに指示する</div></div>
+    <div class="tip-body">
+      <p>3群以上の比較や複数の検定を行う場合、AIは多重比較補正を省略しがち。明示的に指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>多重比較</div>
+        <pre class="prompt-code">SA, SB, SC の3群でk_obsを比較して。
+
+1. Kruskal-Wallis検定（全体の有意差）
+2. 有意な場合 → <span class="hl">Dunn検定で事後比較</span>
+3. <span class="hl3">Bonferroni補正を適用</span>（3回比較）
+4. 補正前と補正後のp値を両方報告</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">52</div><div class="tip-title">効果量の解釈基準を添える</div></div>
+    <div class="tip-body">
+      <p>Cohen's d = 0.45 と言われても、研究分野によって「大きい」か「小さい」かは異なる。分野の慣習的な基準を添える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>効果量の解釈</div>
+        <pre class="prompt-code">効果量の報告に以下の解釈基準も添えて:
+- Cohen's d: <span class="hl">0.2</span> = small, <span class="hl2">0.5</span> = medium, <span class="hl3">0.8</span> = large
+- この分野では d > 0.5 が実用的に意味のある差とされる
+- <span class="dim">必ず95%CIも付ける（点推定だけでは不十分）</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">53</div><div class="tip-title">サンプルサイズが小さい場合の注意をAIに伝える</div></div>
+    <div class="tip-body">
+      <p>n &lt; 30 の場合、Shapiro-Wilk検定の検出力が低く正規性の判断が困難。AIにその認識を持たせて対策させる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>小サンプル対応</div>
+        <pre class="prompt-code">SA群(n=8)とSB群(n=10)のk_obsを比較して。
+
+<span class="hl3">注意: サンプルサイズが小さい。</span>
+- Shapiro-Wilk検定の結果は参考程度
+- QQプロットも作成して目視確認
+- ノンパラメトリック検定（Mann-Whitney）も並行して実施
+- 検出力分析（post-hoc power analysis）も報告して</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">54</div><div class="tip-title">統計結果は別ツールで交差検証する</div></div>
+    <div class="tip-body">
+      <p>AIが出したp値をRやSPSSで再計算する。一致しなければAIのコードにバグがある。少なくとも主要な検定結果は手動で確認する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>交差検証用のR スクリプト生成</div>
+        <pre class="prompt-code">Python で実行した以下の統計検定を
+<span class="hl">R で再計算するスクリプト</span>も作って:
+- Welch t検定: t=2.34, p=0.028, d=0.72
+- Shapiro-Wilk: W=0.95, p=0.42
+
+scripts/verify_stats.R に保存。
+<span class="dim">同じデータファイルを読み込む形式で。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">55</div><div class="tip-title">回帰分析の前に散布図で関係を確認する</div></div>
+    <div class="tip-body">
+      <p>線形回帰の前に散布図を見る。明らかに非線形な関係にAIが線形回帰を適用することがある。可視化を先にさせる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>回帰分析の正しい順序</div>
+        <pre class="prompt-code"><span class="hl3">Step 1:</span> 1/T vs ln(k_obs) の散布図を作って
+        <span class="dim">→ 線形関係を目視確認</span>
+
+<span class="hl3">Step 2:</span> 線形性が確認できたら、線形回帰を実行
+        - 傾き、切片、R², 残差プロットを報告
+
+<span class="hl3">Step 3:</span> 残差に構造がないことを確認
+        <span class="dim">→ パターンがあれば非線形モデルを検討</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">56</div><div class="tip-title">p値だけでなく信頼区間を報告させる</div></div>
+    <div class="tip-body">
+      <p>p値は「差があるか」しか教えない。信頼区間は「どの程度の差か」を示す。論文投稿でも信頼区間の報告が求められる。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: p値のみ</span>「p = 0.023 で有意差あり」</div>
+        <div class="compare-good"><span class="compare-label">OK: CI付き</span>「平均差 = 0.15 s⁻¹, 95% CI [0.02, 0.28], p = 0.023, Cohen's d = 0.72」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">57</div><div class="tip-title">ANOVAの仮定確認も忘れずに</div></div>
+    <div class="tip-body">
+      <p>一元配置ANOVAでは正規性と等分散性の両方が必要。仮定が満たされない場合の代替手法まで指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ANOVA の仮定確認</div>
+        <pre class="prompt-code">4温度条件のk_obsを一元配置ANOVAで比較して。
+
+<span class="hl">仮定確認:</span>
+1. 各群の正規性: Shapiro-Wilk
+2. 等分散性: Bartlett検定（正規の場合）/ Levene検定
+3. 仮定が満たされない場合 → <span class="hl3">Kruskal-Wallis検定</span>
+
+<span class="hl2">事後検定:</span> Tukey HSD（ANOVA）/ Dunn検定（KW）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">58</div><div class="tip-title">統計結果をCSVで構造化して保存する</div></div>
+    <div class="tip-body">
+      <p>print文で結果を出すだけでは再利用できない。必ず構造化されたCSVとして保存させる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>結果CSV</div>
+        <pre class="prompt-code">統計結果を <span class="hl">results/tables/stats_summary.csv</span> に保存して:
+
+カラム:
+  comparison, test_name, statistic, p_value,
+  p_adjusted, effect_size, effect_ci_lower,
+  effect_ci_upper, n_group1, n_group2, significant
+
+<span class="dim">1行1比較。論文の表にそのまま使える形式で。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">59</div><div class="tip-title">相関分析ではスプリアス相関に注意させる</div></div>
+    <div class="tip-body">
+      <p>AIは相関係数が高ければ「関連がある」と結論しがち。交絡変数の可能性や因果関係との区別を指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>相関分析の指示</div>
+        <pre class="prompt-code">全変数間の相関行列を作って。
+
+<span class="hl3">注意点:</span>
+- Pearson相関とSpearman相関の両方を計算
+- 散布図行列も作成（線形でない関係を検出）
+- <span class="hl">「相関 ≠ 因果」の注意書きを結果に添える</span>
+- 温度が交絡変数になる可能性を考慮</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">60</div><div class="tip-title">非線形回帰のパラメータ初期値を与える</div></div>
+    <div class="tip-body">
+      <p>scipy.optimize.curve_fit で初期値が悪いと収束しない。物理的に妥当な初期値を指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>非線形回帰</div>
+        <pre class="prompt-code">吸光度の経時変化を一次反応速度式にフィットして:
+  A(t) = A_inf * (1 - exp(-k_obs * t)) + A_0
+
+<span class="hl">初期値:</span>
+  A_inf = max(absorbance) ≈ 1.2
+  k_obs = 0.005 s⁻¹ <span class="dim">(先行研究の範囲: 0.001-0.01)</span>
+  A_0 = min(absorbance) ≈ 0.05
+
+<span class="hl3">bounds:</span> k_obs > 0, A_inf > 0</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">61</div><div class="tip-title">検出力分析で必要なサンプルサイズを計算させる</div></div>
+    <div class="tip-body">
+      <p>実験計画の段階でAIに必要サンプルサイズを計算させる。事後的な検出力分析よりも事前計画が重要。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>検出力分析</div>
+        <pre class="prompt-code">以下の条件でサンプルサイズを計算して:
+- 検出したい効果量: Cohen's d = <span class="hl">0.8</span>
+- 有意水準: α = <span class="hl2">0.05</span>
+- 検出力: 1-β = <span class="hl3">0.80</span>
+- 検定: 対応なし2群 t検定（両側）
+
+<span class="dim">statsmodels の TTestIndPower を使用。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">62</div><div class="tip-title">ブートストラップ法で信頼区間を推定させる</div></div>
+    <div class="tip-body">
+      <p>分布の仮定が成り立たない場合や、小サンプルの場合にブートストラップが有効。リサンプリング回数と seed を指定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ブートストラップCI</div>
+        <pre class="prompt-code">SA群とSB群のk_obs平均差の
+<span class="hl">ブートストラップ95%信頼区間</span>を計算して。
+
+- リサンプリング回数: 10,000
+- seed=42
+- BCa法（バイアス補正・加速法）を使用
+- 結果をヒストグラムでも可視化</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">63</div><div class="tip-title">有効数字の報告形式を統一する</div></div>
+    <div class="tip-body">
+      <p>AIはp値を「0.02345678」のように過剰な桁数で報告しがち。報告形式のルールを定める。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>数値報告ルール</div>
+        <pre class="prompt-code"><span class="hl">## 数値報告の規約</span>
+- p値: 小数点以下3桁（p = 0.023）、p &lt; 0.001 はそのまま
+- 効果量: 小数点以下2桁（d = 0.72）
+- 信頼区間: 小数点以下2桁（95% CI [0.02, 0.28]）
+- 平均±SD: 有効数字3桁（0.152 ± 0.023 s⁻¹）
+- <span class="hl3">単位を必ず付ける</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">64</div><div class="tip-title">対応のあるデータは対応ありの検定を使わせる</div></div>
+    <div class="tip-body">
+      <p>同一サンプルの処理前後を比較する場合、対応なし検定を使うと検出力が下がる。データの対応関係を明示する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 対応を無視</span>「処理前と処理後のk_obsをt検定して」（→AIが対応なしt検定を使う）</div>
+        <div class="compare-good"><span class="compare-label">OK: 対応を明示</span>「同一サンプルの処理前後のk_obsを比較。対応ありt検定（paired t-test）を使用。差の正規性も確認して。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">65</div><div class="tip-title">Arrheniusプロット解析を正確に指示する</div></div>
+    <div class="tip-body">
+      <p>活性化エネルギーの算出は研究で頻出。温度の逆数と速度定数の対数の回帰を正確に指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Arrhenius解析</div>
+        <pre class="prompt-code">各温度条件のk_obsからArrhenius解析して:
+
+1. x = <span class="hl">1/T (K⁻¹)</span>、y = <span class="hl2">ln(k_obs)</span> で散布図
+2. 線形回帰: ln(k) = ln(A) - Ea/(R*T)
+3. <span class="hl3">Ea = -slope × R</span> (R = 8.314 J/(mol·K))
+4. Ea の95%信頼区間を報告
+5. R² と残差プロットで線形性を確認
+6. 結果: Ea = ○○ ± ○○ kJ/mol</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 6. 図表・可視化 (tips 66-82) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="viz">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(74,222,128,0.15)">&#x1F4C8;</div>
+    <h2>図表・可視化 ─ 論文品質の図を作る</h2>
+    <span class="count">17 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">66</div><div class="tip-title">スタイルシートを1回作って一発適用する</div></div>
+    <div class="tip-body">
+      <p><code>plt.style.use('styles/paper.mplstyle')</code> で全ての図が統一スタイルになる。AIに毎回フォントやDPIを指示しなくて済む。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>スタイルシート適用</div>
+        <pre class="prompt-code"><span class="dim"># コード内での使い方</span>
+import matplotlib.pyplot as plt
+plt.style.use('<span class="hl">styles/paper.mplstyle</span>')
+
+<span class="dim"># AIへの指示</span>
+「styles/paper.mplstyle を適用して図を作って」
+<span class="dim">→ フォント、DPI、色、線幅が全て統一される</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">67</div><div class="tip-title">カラーパレットは config.py で一元管理する</div></div>
+    <div class="tip-body">
+      <p>「処理群は青、対照群は赤橙」を毎回言わなくていいように、config.py に定義しておく。色覚に配慮した組み合わせ（Okabe-Ito palette等）を選ぶ。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">68</div><div class="tip-title">図の仕様を「ジャーナルの投稿規定」から逆算する</div></div>
+    <div class="tip-body">
+      <p>最初からジャーナルの仕様に合わせて作ることで、投稿直前の作り直しを防ぐ。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ジャーナル規定に合わせる</div>
+        <pre class="prompt-code">Journal of Physical Chemistry の投稿規定に合わせて:
+- シングルカラム幅: <span class="hl">3.33 inch</span>
+- ダブルカラム幅: <span class="hl">7.0 inch</span>
+- 最低解像度: <span class="hl2">300 DPI</span>
+- フォント: Arial または Helvetica
+- 文字サイズ: 最小 6pt
+
+この仕様で Figure 1 の箱ひげ図を作り直して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">69</div><div class="tip-title">パネル図は「配置→中身」の順で指示する</div></div>
+    <div class="tip-body">
+      <p>マルチパネル図はレイアウトを先に決めてから各パネルの中身を指示すると、整ったレイアウトになる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>マルチパネル図</div>
+        <pre class="prompt-code">2×2のパネル図を作成:
+
+<span class="hl3">レイアウト:</span>
+(a) 左上: SA群の経時変化   (b) 右上: SB群の経時変化
+(c) 左下: 群間箱ひげ図     (d) 右下: Arrheniusプロット
+
+<span class="hl3">共通設定:</span>
+- figsize=(7, 6), パネルラベル太字14pt左上
+- hspace=0.35, wspace=0.3
+- 保存: results/figures/fig1_overview.pdf + .png</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">70</div><div class="tip-title">PDF（ベクター）と PNG（ラスター）の両方を出力する</div></div>
+    <div class="tip-body">
+      <p>論文投稿用にPDF、プレゼン・Web用にPNG。savefig を2回呼ぶだけ。copilot-instructions.md に「図は PDF + PNG で保存」と書いておく。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>デュアル出力</div>
+        <pre class="prompt-code"><span class="dim"># copilot-instructions.md に記載</span>
+<span class="hl">## 図の保存ルール</span>
+- 全ての図は PDF と PNG の両方で保存
+- PDF: ベクター（論文投稿用）
+- PNG: 300 DPI（プレゼン・Web用）
+- パス: results/figures/fig名.pdf, results/figures/fig名.png</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">71</div><div class="tip-title">箱ひげ図に個別データ点を重ねる</div></div>
+    <div class="tip-body">
+      <p>箱ひげ図だけでは分布の形がわからない。stripplot や swarmplot を重ねて個別のデータ点も表示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>データ点重畳</div>
+        <pre class="prompt-code">SA群とSB群のk_obsの箱ひげ図を作って。
+<span class="hl">個別データ点も重ねて表示</span>（stripplot, jitter=0.15, alpha=0.6）
+
+- 箱の幅: 0.5
+- 外れ値マーカー: ×
+- <span class="hl2">有意差があれば * or ns のブラケットを追加</span>
+- 色: config.py の COLORS を使用</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">72</div><div class="tip-title">エラーバーの意味を明確にする</div></div>
+    <div class="tip-body">
+      <p>エラーバーがSD、SEM、95%CIのいずれを表すかを必ず指定する。AIは何も言わないとSDを使うことが多いが、論文によってはSEMが標準。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 曖昧</span>「エラーバー付きの折れ線グラフを作って」</div>
+        <div class="compare-good"><span class="compare-label">OK: 明確</span>「平均値の折れ線グラフにSEM（標準誤差）のエラーバーを付けて。図のキャプションに 'Error bars represent SEM (n=3)' と注記。」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">73</div><div class="tip-title">軸の範囲とスケールを明示する</div></div>
+    <div class="tip-body">
+      <p>AIに任せると自動スケーリングで不適切な範囲になることがある。特に比較対象の図では軸範囲を揃える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>軸設定</div>
+        <pre class="prompt-code">経時変化プロットを作って:
+- x軸: 0〜1200 s（<span class="hl">50刻みの目盛り</span>）
+- y軸: 0〜1.5 AU
+- <span class="hl3">SA群とSB群のパネルで軸範囲を揃える</span>
+- x軸ラベル: "Time (s)"
+- y軸ラベル: "Absorbance at 450 nm (AU)"</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">74</div><div class="tip-title">色覚に配慮したカラースキームを使う</div></div>
+    <div class="tip-body">
+      <p>赤と緑の組み合わせは色覚多様性に対応できない。Okabe-Ito パレットや viridis カラーマップを使用する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>色覚配慮パレット</div>
+        <pre class="prompt-code"><span class="hl">## 色の規約（copilot-instructions.md に記載）</span>
+色覚に配慮したOkabe-Itoパレットを使用:
+- 青:   #0072B2
+- 赤橙: #D55E00
+- 緑:   #009E73
+- 黄:   #F0E442
+- 紫:   #CC79A7
+<span class="hl3">赤と緑の2色だけの組み合わせは禁止。</span>
+連続値には viridis カラーマップを使用。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">75</div><div class="tip-title">凡例の位置とサイズを指定する</div></div>
+    <div class="tip-body">
+      <p>凡例がデータに被ると台無し。位置を明示的に指定するか、図の外に出す。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>凡例設定</div>
+        <pre class="prompt-code">凡例の設定:
+- 位置: <span class="hl">右上 (loc='upper right')</span>
+  またはデータに被る場合は <span class="hl2">図の外 (bbox_to_anchor=(1.05, 1))</span>
+- フォントサイズ: 9pt
+- フレーム: 薄グレー枠あり
+- 項目数が多い場合は ncol=2 で横並び</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">76</div><div class="tip-title">有意差の表記を統計ブラケットで行う</div></div>
+    <div class="tip-body">
+      <p>群間比較の有意差を図中に表示する場合、statannot ライブラリやカスタム描画で統計ブラケットを付ける。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>統計ブラケット</div>
+        <pre class="prompt-code">箱ひげ図にp値のブラケットを追加して:
+- <span class="hl">* p &lt; 0.05</span>
+- <span class="hl2">** p &lt; 0.01</span>
+- <span class="hl3">*** p &lt; 0.001</span>
+- ns: p ≥ 0.05
+
+statannotations ライブラリを使用。
+ブラケットが箱と重ならないよう y方向にオフセット。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">77</div><div class="tip-title">ヒートマップの数値表示を指示する</div></div>
+    <div class="tip-body">
+      <p>相関行列やp値のヒートマップでは、セル内に数値を表示すると解釈が容易になる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ヒートマップ</div>
+        <pre class="prompt-code">相関行列のヒートマップを作って:
+- <span class="hl">セル内に相関係数を表示</span>（小数2桁）
+- カラーマップ: coolwarm（-1:青 〜 +1:赤）
+- 対角線以下のみ表示（上三角はマスク）
+- |r| &lt; 0.3 のセルはグレーアウト
+- figsize=(8, 7)</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">78</div><div class="tip-title">フィッティング曲線と実験データを重ねる</div></div>
+    <div class="tip-body">
+      <p>回帰結果を可視化する際、データ点（マーカー）とフィッティング曲線（実線）を同一軸に描く。残差プロットも並べる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>フィッティング図</div>
+        <pre class="prompt-code">Arrhenius プロットを作って:
+- <span class="hl">データ点: 丸マーカー(s=40)</span>、エラーバー(SEM)
+- <span class="hl2">フィット線: 破線</span>（回帰式の結果）
+- R² を図中にテキストで表示
+- 下段に<span class="hl3">残差プロット</span>を配置（gridspec_kw で高さ比3:1）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">79</div><div class="tip-title">図のキャプション案もAIに作らせる</div></div>
+    <div class="tip-body">
+      <p>論文のFigureキャプションは図と一緒に作ると効率的。ただしAIが作ったキャプションの数値は必ず検証する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>キャプション生成</div>
+        <pre class="prompt-code">Figure 1 のキャプション案を英語で書いて:
+- 1文目: 図が何を示すか
+- 2文目: 実験条件の要約
+- 3文目: 主な発見（統計的有意差を含む）
+- <span class="hl3">形式: "Figure 1. タイトル. 詳細説明."</span>
+- <span class="hl">数値は results/tables/ のCSVから取得</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">80</div><div class="tip-title">保存時に tight_layout と bbox_inches を指定する</div></div>
+    <div class="tip-body">
+      <p>savefig のデフォルトでは余白が大きすぎたり、軸ラベルが切れたりする。常に <code>bbox_inches='tight'</code> を指定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>copilot-instructions.md に追加</div>
+        <pre class="prompt-code"><span class="hl">## 図の保存設定</span>
+plt.savefig() には必ず以下を含める:
+  dpi=300
+  bbox_inches='tight'
+  facecolor='white'
+  transparent=False  <span class="dim"># 論文投稿用は白背景</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">81</div><div class="tip-title">対数軸プロットの目盛り設定を指示する</div></div>
+    <div class="tip-body">
+      <p>対数軸のデフォルト目盛りは見づらいことが多い。LogLocator の設定を指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>対数軸</div>
+        <pre class="prompt-code">濃度依存性のプロット（片対数）:
+- x軸: <span class="hl">対数スケール</span>
+- 主目盛り: 10の累乗（10⁻³, 10⁻², 10⁻¹, ...）
+- 副目盛り: 表示あり（subs=[2,3,4,5,6,7,8,9]）
+- <span class="hl3">目盛りラベルは科学表記ではなく指数表記</span>
+  （1×10⁻³ ではなく 10⁻³）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">82</div><div class="tip-title">図の生成関数を再利用可能にする</div></div>
+    <div class="tip-body">
+      <p>ad hoc なスクリプトではなく、引数で制御できる関数として図を作らせる。データが更新されたときに一発で再生成できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>再利用可能な図関数</div>
+        <pre class="prompt-code">src/visualization.py に以下の関数を追加して:
+
+def <span class="hl">plot_time_course</span>(
+    df: pd.DataFrame,
+    group_col: str,
+    time_col: str = "time_s",
+    value_col: str = "absorbance_450",
+    output_path: Path = None,
+    figsize: tuple = (3.33, 2.5),
+) -> plt.Figure:
+    """経時変化プロットを生成。
+    <span class="hl2">docstring にパラメータの説明を含める。</span>"""</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 7. Jupyter Notebook活用 (tips 83-92) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="jupyter">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15)">&#x1F4D3;</div>
+    <h2>Jupyter Notebook活用 ─ 探索と記録</h2>
+    <span class="count">10 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">83</div><div class="tip-title">ノートブックの命名に番号とテーマを含める</div></div>
+    <div class="tip-body">
+      <p>実行順序がわかるように番号を付け、内容がわかるテーマ名を添える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>命名規則</div>
+        <pre class="prompt-code"><span class="hl">notebooks/</span>
+├── 0.0-data-overview.ipynb        <span class="dim"># データ確認</span>
+├── 1.0-preprocessing.ipynb        <span class="dim"># 前処理</span>
+├── 2.0-eda.ipynb                  <span class="dim"># 探索的解析</span>
+├── 3.0-statistical-tests.ipynb    <span class="dim"># 統計検定</span>
+├── 3.1-power-analysis.ipynb       <span class="dim"># 検出力分析</span>
+├── 4.0-figures-for-paper.ipynb    <span class="dim"># 論文用図作成</span>
+└── 9.0-scratch.ipynb              <span class="dim"># 一時的な実験</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">84</div><div class="tip-title">ノートブックの最初のセルで環境を統一する</div></div>
+    <div class="tip-body">
+      <p>共通インポート、設定、パスをテンプレートとして最初のセルに固定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>標準ヘッダーセル</div>
+        <pre class="prompt-code"><span class="dim"># セル1: 標準セットアップ</span>
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from pathlib import Path
+import sys; sys.path.insert(0, str(Path.cwd().parent))
+
+from src.config import *
+plt.style.use('<span class="hl">styles/paper.mplstyle</span>')
+%matplotlib inline
+
+<span class="hl2">PROJECT_ROOT = Path.cwd().parent</span>
+DATA_RAW = PROJECT_ROOT / "data" / "raw"</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">85</div><div class="tip-title">ノートブックでの試行錯誤を src/ に昇格させる</div></div>
+    <div class="tip-body">
+      <p>探索的な作業はノートブックで行い、確定した処理は <code>src/</code> にモジュールとして移動する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>モジュール化の指示</div>
+        <pre class="prompt-code">notebooks/2.0-eda.ipynb の
+セル[5]-[12]の処理を <span class="hl">src/features.py</span> に
+再利用可能な関数として抽出して。
+<span class="hl2">docstring とテスト</span>も付けて。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">86</div><div class="tip-title">Markdownセルで「なぜ」を記録する</div></div>
+    <div class="tip-body">
+      <p>コードセルの間に Markdown セルで「何のためにこの処理をするか」を書く。3ヶ月後の自分が理解できるように。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Markdownセルの例</div>
+        <pre class="prompt-code"><span class="hl">## 外れ値除去</span>
+replicate 2 の t=600s 付近にスパイクが確認された（EDAのセル[3]参照）。
+装置のノイズと判断し、<span class="hl2">3SD基準で除去</span>する。
+
+<span class="hl3">根拠:</span> 先行研究 (Smith 2024) でも同様の基準を使用。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">87</div><div class="tip-title">Copilot Chat でセル単位の指示を出す</div></div>
+    <div class="tip-body">
+      <p>VS Code のノートブックでは、セルを選択してCopilot Chat に指示を出せる。セル間の依存関係を考慮した指示が効果的。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>ノートブックでの指示</div>
+        <pre class="prompt-code"><span class="hl">#selection</span> このセルの DataFrame を受けて、
+次のセルに以下を書いて:
+1. 各群の基本統計量（describe()）
+2. 群間でカラムの分布をバイオリンプロットで比較
+3. <span class="hl2">前のセルの変数名（df_clean）をそのまま使って</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">88</div><div class="tip-title">ノートブックの出力をクリアしてからコミットする</div></div>
+    <div class="tip-body">
+      <p>出力セル（図やテーブル）が残っているとファイルサイズが巨大になり、diff も読めなくなる。コミット前に出力をクリアする。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>出力クリアの自動化</div>
+        <pre class="prompt-code"><span class="dim"># nbstripout を使って自動クリア</span>
+pip install nbstripout
+nbstripout --install  <span class="dim"># git filter として登録</span>
+
+<span class="dim"># 以後、git commit 時に自動で出力がクリアされる</span>
+<span class="hl3">copilot-instructions.md にも記載:</span>
+「ノートブックは nbstripout で管理。出力は commit に含まない。」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">89</div><div class="tip-title">マジックコマンドを活用する</div></div>
+    <div class="tip-body">
+      <p>処理時間の計測、自動リロード、デバッグに Jupyter のマジックコマンドが便利。AIに指示する際も活用させる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>よく使うマジックコマンド</div>
+        <pre class="prompt-code"><span class="hl">%timeit</span> calc_k_obs(df)        <span class="dim"># 実行時間計測</span>
+<span class="hl">%%time</span>                          <span class="dim"># セル全体の実行時間</span>
+<span class="hl">%load_ext autoreload</span>           <span class="dim"># src/ の変更を自動反映</span>
+<span class="hl">%autoreload 2</span>
+<span class="hl">%debug</span>                          <span class="dim"># エラー後のデバッグ</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">90</div><div class="tip-title">大きなデータフレームの表示行数を制限する</div></div>
+    <div class="tip-body">
+      <p>デフォルトの表示設定では全行表示されてノートブックが見づらくなる。表示行数を設定して制御する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>表示設定</div>
+        <pre class="prompt-code"><span class="dim"># ノートブックの先頭セルに追加</span>
+pd.set_option('<span class="hl">display.max_rows</span>', 20)
+pd.set_option('<span class="hl">display.max_columns</span>', 15)
+pd.set_option('<span class="hl">display.float_format</span>', '<span class="hl2">{:.4f}</span>'.format)
+pd.set_option('display.width', 120)</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">91</div><div class="tip-title">ノートブックをスクリプトとして実行してテストする</div></div>
+    <div class="tip-body">
+      <p>ノートブックが上から順に実行できるか（Restart & Run All）を定期的に確認する。途中で止まるノートブックは再現性がない。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>CI での検証</div>
+        <pre class="prompt-code"><span class="dim"># Makefile に追加</span>
+<span class="hl">test-notebooks</span>:
+	jupyter nbconvert --execute --to html \
+	  notebooks/3.0-statistical-tests.ipynb \
+	  --output-dir=results/html/
+<span class="dim"># エラーなく実行できれば再現性OK</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">92</div><div class="tip-title">ノートブックとスクリプトの使い分けを明確にする</div></div>
+    <div class="tip-body">
+      <p>ノートブックは探索用、スクリプトは本番用。両者の使い分けを copilot-instructions.md に明記する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">ノートブック向き</span>EDA、可視化の試行、新しい解析手法の検討、結果の解釈メモ</div>
+        <div class="compare-good"><span class="compare-label">スクリプト向き</span>前処理パイプライン、統計検定の本実行、図の一括生成、CI/CDで自動実行する処理</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 8. Git・バージョン管理 (tips 93-100) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="git">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(248,113,113,0.15)">&#x1F500;</div>
+    <h2>Git・バージョン管理 ─ 研究の履歴を守る</h2>
+    <span class="count">8 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">93</div><div class="tip-title">コミットメッセージのルールをAIに守らせる</div></div>
+    <div class="tip-body">
+      <p>copilot-instructions.md にコミットメッセージの形式を定義しておけば、AIが自動でコミットする際にもルールを守る。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>コミットメッセージ規約</div>
+        <pre class="prompt-code"><span class="hl">## コミットメッセージ</span>
+形式: type(scope): summary
+
+<span class="hl2">type:</span>
+  feat     - 新機能・新解析
+  fix      - バグ修正
+  data     - データ追加・前処理変更
+  stats    - 統計解析の変更
+  fig      - 図の作成・修正
+  docs     - ドキュメント更新
+  refactor - リファクタリング
+
+<span class="hl3">例:</span> stats(exp001): add Welch t-test for SA vs SB</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">94</div><div class="tip-title">解析の節目で必ずコミットする</div></div>
+    <div class="tip-body">
+      <p>前処理完了、統計検定完了、図作成完了といった節目でこまめにコミットする。「3時間分の作業が吹っ飛んだ」を防ぐ。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>節目のコミット</div>
+        <pre class="prompt-code"><span class="dim"># 前処理が終わった後に</span>
+変更を確認して、以下のメッセージでコミットして:
+<span class="hl">"data(exp001): complete preprocessing pipeline</span>
+
+<span class="hl2">- Remove 15 outliers (3SD criterion)
+- Interpolate 3 missing timepoints
+- Save cleaned data to data/processed/"</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">95</div><div class="tip-title">ブランチ戦略を研究プロジェクトに合わせる</div></div>
+    <div class="tip-body">
+      <p>main ブランチは常に動く状態を保つ。新しい解析手法の試行は feature ブランチで行い、成功したら main にマージする。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>研究プロジェクトのブランチ運用</div>
+        <pre class="prompt-code"><span class="hl">main</span>           <span class="dim">→ 確定した解析結果（常に動作する）</span>
+<span class="hl2">exp/new-method</span>  <span class="dim">→ 新しい統計手法を試す</span>
+<span class="hl2">exp/alt-cutoff</span>  <span class="dim">→ 外れ値基準を変えて再解析</span>
+<span class="hl3">paper/draft-v1</span>  <span class="dim">→ 投稿用の原稿と図</span>
+<span class="hl3">paper/revision</span>  <span class="dim">→ 査読対応</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">96</div><div class="tip-title">大きなデータファイルは Git LFS で管理する</div></div>
+    <div class="tip-body">
+      <p>100MB超のデータファイルは通常のGitでは管理できない。Git LFS を使うか、データは別の場所（クラウドストレージ等）に保管する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Git LFS の設定</div>
+        <pre class="prompt-code"><span class="dim"># LFS を設定</span>
+git lfs install
+git lfs track "<span class="hl">*.csv</span>"
+git lfs track "<span class="hl">*.xlsx</span>"
+git lfs track "<span class="hl">*.hdf5</span>"
+git add .gitattributes
+
+<span class="dim"># または .gitignore で除外して別管理</span>
+<span class="hl3">copilot-instructions.md:</span>
+「100MB超のデータはGit LFSで管理。
+  data/raw/ 内の大容量ファイルは .gitattributes に登録済み。」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">97</div><div class="tip-title">論文投稿時にタグを付ける</div></div>
+    <div class="tip-body">
+      <p>論文投稿時の状態を git tag で記録する。査読で修正を求められたとき、投稿時点のコードとデータに正確に戻れる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>リリースタグ</div>
+        <pre class="prompt-code"><span class="dim"># 投稿時</span>
+git tag -a <span class="hl">v1.0-submitted</span> -m "Initial submission to JPC"
+
+<span class="dim"># 査読後の修正完了時</span>
+git tag -a <span class="hl2">v1.1-revised</span> -m "Revision 1: added power analysis"
+
+<span class="dim"># 受理時</span>
+git tag -a <span class="hl3">v1.2-accepted</span> -m "Accepted version"</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">98</div><div class="tip-title">AIが生成したコードの diff を必ず確認する</div></div>
+    <div class="tip-body">
+      <p>Claude Code や Copilot Agent Mode が複数ファイルを変更した後、<code>git diff</code> で全変更を確認する。意図しない変更がないかチェック。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>diff 確認</div>
+        <pre class="prompt-code"><span class="dim"># AIに変更を要約させる</span>
+git diff を確認して、変更内容を以下の形式でまとめて:
+
+<span class="hl">変更ファイル一覧:</span>
+- ファイル名: 変更の概要
+- ファイル名: 変更の概要
+
+<span class="hl3">注意が必要な変更:</span>
+- data/ 内のファイルが変更されていないか
+- 既存のテストが壊れていないか</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">99</div><div class="tip-title">pre-commit フックで品質を自動チェックする</div></div>
+    <div class="tip-body">
+      <p>コミット前に自動で lint やテストを実行する。AIが書いたコードも自動でチェックされる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>.pre-commit-config.yaml</div>
+        <pre class="prompt-code"><span class="hl">repos:</span>
+  - repo: https://github.com/psf/black
+    hooks: [{ id: black }]       <span class="dim"># コード整形</span>
+  - repo: https://github.com/pycqa/flake8
+    hooks: [{ id: flake8 }]      <span class="dim"># lint</span>
+  - repo: local
+    hooks:
+      - id: <span class="hl2">no-raw-data-changes</span>
+        name: Prevent raw data changes
+        entry: bash -c '<span class="hl3">git diff --cached --name-only | grep "data/raw/" && exit 1 || exit 0</span>'
+        language: system</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">100</div><div class="tip-title">研究プロジェクトの README.md をAIに作らせる</div></div>
+    <div class="tip-body">
+      <p>プロジェクトの全体像、実行手順、フォルダ構造を README.md にまとめる。将来の共同研究者や査読者への説明になる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>README 生成</div>
+        <pre class="prompt-code"><span class="hl">@workspace</span> このプロジェクトの README.md を作って。
+
+含める内容:
+1. <span class="hl">プロジェクト概要</span>（何を研究しているか）
+2. <span class="hl2">環境構築手順</span>（pip install -r requirements.txt）
+3. <span class="hl3">フォルダ構造</span>の説明
+4. 実行方法（make data → make stats → make figures）
+5. 主な結果の要約
+
+<span class="dim">既存のコードとドキュメントから情報を取得して。</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PART 2 STARTS HERE -->
+<!-- ═══════════════════════════════════════ -->
+<!-- 論文執筆 (101-120) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="paper">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(251,191,36,0.15)">&#x1F4DD;</div>
+    <h2>論文執筆 ─ AIと共に書く学術論文</h2>
+    <span class="count">20 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">101</div><div class="tip-title">論文の骨格を先にAIと作り、肉付けは人間がやる</div></div>
+    <div class="tip-body">
+      <p>いきなり本文を書かせるとAIの文体に引きずられる。まず各セクションの要点を箇条書きで構造化し、それを元に人間が執筆する方が質が高い。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>論文アウトライン生成</div>
+        <pre class="prompt-code"><span class="hl">#file:results/summary_stats.csv</span> と <span class="hl">#file:figures/</span> の図を参照して、
+以下の論文構成の各セクションで述べるべきポイントを箇条書きで整理して:
+
+<span class="hl3">1. Introduction:</span> 背景3点、研究目的、仮説
+<span class="hl3">2. Results:</span> 主要な発見を重要度順に
+<span class="hl3">3. Discussion:</span> 解釈、先行研究との比較、限界
+<span class="hl3">4. Methods:</span> 再現に必要な情報の一覧</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">102</div><div class="tip-title">Introductionは「漏斗構造」を指定して書かせる</div></div>
+    <div class="tip-body">
+      <p>学術論文のIntroductionは広い話題から具体的な研究課題へ絞り込む「漏斗構造」が定石。この構造を明示的に指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Introduction下書き</div>
+        <pre class="prompt-code">以下の漏斗構造でIntroductionの下書きを作成して:
+
+<span class="hl3">P1:</span> 分野の大きな課題（なぜこの研究領域が重要か）
+<span class="hl3">P2:</span> 先行研究で何がわかっているか（3-4本引用想定）
+<span class="hl3">P3:</span> 残されたギャップ（何がまだ不明か）
+<span class="hl3">P4:</span> 本研究のアプローチと目的
+
+<span class="hl2">各段落は3-4文。受動態中心。引用箇所は [REF] で仮置き。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">103</div><div class="tip-title">Methodsは「再現可能性チェック」をAIに依頼する</div></div>
+    <div class="tip-body">
+      <p>Methodsセクションを書いたら、AIに「この記述だけで実験を再現できるか」をチェックさせる。抜け漏れを機械的に検出できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>再現性チェック</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/methods.tex</span> を読んで、以下の観点で不足情報を列挙して:
+
+<span class="hl2">- 試薬のメーカー・カタログ番号</span>
+<span class="hl2">- 装置の型番・設定パラメータ</span>
+<span class="hl2">- サンプルサイズの根拠</span>
+<span class="hl2">- 統計手法の仮定確認手順</span>
+<span class="hl2">- ソフトウェアのバージョン</span>
+
+不足している項目を表形式で出力して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">104</div><div class="tip-title">Results は「数値→解釈」の順で書かせる</div></div>
+    <div class="tip-body">
+      <p>Resultsセクションでは、まず客観的な数値を述べ、次にその意味を簡潔に解釈するのが基本。AIに統計結果のCSVを渡して定型文を生成させると効率的。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Results文章生成</div>
+        <pre class="prompt-code"><span class="hl">#file:results/ttest_results.csv</span> の統計結果を元に、
+各比較について以下の形式でResults文を作成して:
+
+<span class="hl2">形式: "X was significantly higher in group A than group B
+(mean +/- SD: A vs B; t(df) = X.XX, p = X.XXX, Cohen's d = X.XX, 95% CI [X.XX, X.XX])."</span>
+
+<span class="dim">有意でない結果も省略せず記述すること。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">105</div><div class="tip-title">Discussionは3層構造で指示する</div></div>
+    <div class="tip-body">
+      <p>Discussion は (1) 主要な発見の要約と解釈、(2) 先行研究との比較、(3) 限界と今後の展望、の3層で構成するのが王道。各層を明示して指示する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>「Discussionを書いて」</div>
+        <div class="compare-good"><span class="compare-label">OK</span>「P1-2: 主要発見の解釈、P3-4: 先行研究[REF]との一致・相違、P5: 限界3点、P6: 今後の展望」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">106</div><div class="tip-title">AIが生成した文献引用は100%確認する</div></div>
+    <div class="tip-body">
+      <p>AIは存在しない論文を堂々と引用する（ハルシネーション）。DOIやPubMedで実在確認しない引用は絶対に使わない。これは交渉不可の鉄則。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>引用候補リスト作成（要人間検証）</div>
+        <pre class="prompt-code">本研究に関連する引用候補を提案して。ただし:
+<span class="hl2">- 著者名・年・雑誌名・DOIを含めること</span>
+<span class="hl2">- 確信度を High/Medium/Low で付けること</span>
+<span class="hl2">- 「この情報は必ず人間がDOIで検証してください」と冒頭に明記</span>
+
+<span class="dim">※ AIの引用情報は不正確な可能性が高いため、全件手動確認が必須です</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">107</div><div class="tip-title">学術英語の「動詞選び」をAIに任せる</div></div>
+    <div class="tip-body">
+      <p>非ネイティブが悩む動詞選択はAIの得意分野。ただし「候補を3つ出してニュアンスの違いを説明して」と頼むと、選択の判断は人間が下せる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>動詞候補提示</div>
+        <pre class="prompt-code">以下の文の動詞 "showed" を学術論文にふさわしい動詞に置換する候補を3つ提示して。
+<span class="hl2">各候補のニュアンスの違い</span>と<span class="hl2">使われる典型的な文脈</span>も説明して。
+
+"The results showed a significant increase in expression levels."</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">108</div><div class="tip-title">パラグラフ単位で推敲を依頼する</div></div>
+    <div class="tip-body">
+      <p>論文全体を一度に投げると文脈を見失う。1段落ずつ渡して「この段落の論理の流れを改善して」と頼む方が精度が高い。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>段落推敲</div>
+        <pre class="prompt-code">以下の段落を学術英語として推敲して。改善点を3つまで挙げ、
+<span class="hl2">変更箇所を太字</span>で示して。<span class="hl3">元の意味は変えないこと。</span>
+
+[段落を貼り付け]</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">109</div><div class="tip-title">Figure Captionのテンプレートを用意しておく</div></div>
+    <div class="tip-body">
+      <p>Figure captionは「何を示すか→実験条件→統計情報→略語説明」の順で書く。AIにテンプレートに沿って生成させると統一感が出る。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Caption生成</div>
+        <pre class="prompt-code"><span class="hl">#file:figures/fig2_boxplot.png</span> のキャプションを作成して。
+
+<span class="hl3">形式:</span> "Figure 2. [何を示すか]. [実験条件の簡潔な説明].
+[統計情報: 検定名, p値, n数]. [略語の定義]."
+
+<span class="hl2">1文目は図の主要メッセージを述べること。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">110</div><div class="tip-title">Abstractは論文完成後に「結果ベース」で書かせる</div></div>
+    <div class="tip-body">
+      <p>Abstractを先に書くと中身と乖離する。全セクション完成後にAIに要約させ、人間が数値と主張を検証する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Abstract生成</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/main.tex</span> 全体を読んで、以下の構成で250語以内のAbstractを作成:
+
+<span class="hl3">1文目:</span> 背景と課題
+<span class="hl3">2文目:</span> 研究目的
+<span class="hl3">3-4文目:</span> 方法の要約
+<span class="hl3">5-6文目:</span> 主要結果（具体的数値を含める）
+<span class="hl3">最終文:</span> 結論と意義</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">111</div><div class="tip-title">LaTeXの定型コードはAIに任せ、内容に集中する</div></div>
+    <div class="tip-body">
+      <p>表の整形、参考文献のフォーマット変換、数式の LaTeX 記法など、中身に影響しない作業はAIに丸投げしてよい。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>CSV→LaTeX表変換</div>
+        <pre class="prompt-code"><span class="hl">#file:results/summary_stats.csv</span> を LaTeX の booktabs 形式の表に変換して。
+<span class="hl2">p値は 0.001 未満なら "&lt;0.001" と表記</span>
+小数点以下は3桁に統一。列ヘッダーは英語。
+出力先: <span class="hl">paper/tables/table1.tex</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">112</div><div class="tip-title">投稿先のフォーマットガイドをAIに渡す</div></div>
+    <div class="tip-body">
+      <p>ジャーナルごとに語数制限、引用スタイル、セクション構成が異なる。投稿規定の要約をcopilot-instructions.mdに書いておくと、AIが規定に沿った出力を返す。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>copilot-instructions.md に追記</div>
+        <pre class="prompt-code"><span class="hl">## 投稿先: Journal of Biological Chemistry</span>
+- Abstract: 250語以内
+- 引用スタイル: Vancouver (番号順)
+- 図: 最大8枚、300 DPI以上
+- Supplementary: 別ファイル
+- 語数制限: 本文6000語以内</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">113</div><div class="tip-title">冗長な表現を検出・修正させる</div></div>
+    <div class="tip-body">
+      <p>学術英語は簡潔さが命。AIに冗長表現を検出させてから修正すると、語数を削りつつ正確性を保てる。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 冗長</span>"It is interesting to note that the results of the experiment demonstrated that..."</div>
+        <div class="compare-good"><span class="compare-label">OK: 簡潔</span>"The results demonstrated that..."</div>
+      </div>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>冗長表現チェック</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/discussion.tex</span> 内の冗長な表現を検出して、
+<span class="hl2">簡潔な代替表現とともに一覧表示して。</span>
+例: "due to the fact that" → "because"</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">114</div><div class="tip-title">能動態・受動態の使い分けを意識させる</div></div>
+    <div class="tip-body">
+      <p>Methods は受動態（"Samples were collected..."）、Results/Discussion は能動態寄り（"We found that..."）が一般的。AIにこのルールを伝える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>態の統一</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/methods.tex</span> を確認して、
+<span class="hl2">能動態で書かれている文を受動態に修正して。</span>
+ただし "We hypothesized" 等の研究者の判断を示す文はそのまま残して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">115</div><div class="tip-title">略語リストを自動生成させる</div></div>
+    <div class="tip-body">
+      <p>論文中の略語を手動で管理するのはミスの温床。AIに全文スキャンさせて略語リストと初出位置を生成させる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>略語一覧抽出</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/main.tex</span> から全ての略語（大文字2文字以上の連続）を抽出して:
+<span class="hl2">1. 略語と正式名称の対応表を作成</span>
+<span class="hl2">2. 初出で定義されていない略語にフラグを付ける</span>
+<span class="hl2">3. 本文中で1回しか使われていない略語を報告（略語不要の可能性）</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">116</div><div class="tip-title">Supplementary Materials のチェックリストを作る</div></div>
+    <div class="tip-body">
+      <p>本文から参照されているSupplementary Figure/Tableが全て存在するかをAIに確認させる。番号の飛びや参照漏れも検出できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>Supplementary整合性チェック</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/main.tex</span> 内の "Supplementary" への参照と、
+<span class="hl">#file:paper/supplementary.tex</span> の実際の図表を照合して:
+<span class="hl2">- 本文で参照されているが存在しないもの</span>
+<span class="hl2">- 存在するが本文で参照されていないもの</span>
+<span class="hl2">- 番号が連続していない箇所</span>
+をリストアップして。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">117</div><div class="tip-title">Cover Letterの下書きをAIに書かせる</div></div>
+    <div class="tip-body">
+      <p>Cover Letterは論文の「売り込み」。AIにAbstractと主要結果を渡して、ジャーナルの読者層に合わせた文面を生成させる。ただしエディターの名前は自分で確認すること。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Cover Letter作成</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/abstract.tex</span> を元にCover Letterの下書きを作成して。
+
+<span class="hl3">構成:</span>
+1. 論文タイトルと投稿先ジャーナル名
+2. 研究の新規性と重要性（2-3文）
+3. 主要な発見の要約（具体的数値を含む）
+4. なぜこのジャーナルに適しているか
+5. 締めの定型文
+
+<span class="dim">※ エディター名は [Editor Name] で仮置きすること</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">118</div><div class="tip-title">査読コメントへの回答文をAIと共同作成する</div></div>
+    <div class="tip-body">
+      <p>査読コメントへのRebuttal Letterは「コメント引用→対応内容→修正箇所」の定型構造。AIにフォーマットを整えさせ、科学的内容は人間が確認する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Rebuttal Letter支援</div>
+        <pre class="prompt-code">以下の査読コメントに対する回答を作成して:
+
+<span class="hl3">Reviewer Comment:</span> [コメントを貼り付け]
+
+<span class="hl2">回答形式:</span>
+- コメントの要約（1文）
+- 対応内容の説明
+- 追加した解析・修正の具体的内容
+- 本文中の修正箇所（ページ・行番号）
+
+<span class="dim">丁寧だが簡潔なトーンで。反論する場合もデータに基づいて。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">119</div><div class="tip-title">数値の一貫性チェックをAIに依頼する</div></div>
+    <div class="tip-body">
+      <p>本文、表、図で同じデータの数値が食い違うのは致命的。AIに全数値を抽出・照合させてクロスチェックする。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>数値一貫性チェック</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/main.tex</span> と <span class="hl">#file:results/summary_stats.csv</span> を照合して、
+本文中に記載された全ての数値（平均値、SD、p値、n数）が
+元データと一致しているか確認して。
+
+<span class="hl2">不一致があれば: 本文の記載値、データの正しい値、該当箇所を報告して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">120</div><div class="tip-title">論文の「読みやすさ」を客観的に評価させる</div></div>
+    <div class="tip-body">
+      <p>自分の論文は自分では客観視しにくい。AIに段落間のつながり、論理の飛躍、主語の曖昧さをチェックさせると、第三者目線のフィードバックが得られる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>可読性レビュー</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/results.tex</span> を読んで、以下の観点でフィードバックして:
+
+<span class="hl2">1. 段落間の論理的つながりは自然か</span>
+<span class="hl2">2. 各段落のトピックセンテンスは明確か</span>
+<span class="hl2">3. 同じ単語の過度な繰り返しはないか</span>
+<span class="hl2">4. 主語と述語が離れすぎている文はないか</span>
+
+各問題に対して具体的な修正案も提示して。</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- プレゼン作成 (121-132) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="pptx">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15)">&#x1F4CA;</div>
+    <h2>プレゼン作成 ─ スライドをAIで効率化</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">121</div><div class="tip-title">python-pptx でスライド生成を自動化する</div></div>
+    <div class="tip-body">
+      <p>手作業でのスライド作成は時間の無駄。python-pptx を使えばデータ更新のたびに図表入りスライドを自動再生成できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>python-pptxスライド生成</div>
+        <pre class="prompt-code">python-pptx を使って研究発表スライドを生成するスクリプトを作成して。
+
+<span class="hl3">要件:</span>
+- タイトルスライド（研究題目、著者、所属）
+- <span class="hl">figures/</span> 内の全PNG図を1枚ずつスライドに配置
+- 図の下にキャプションテキストを配置
+- フォント: Arial, タイトル28pt, 本文18pt
+- 出力: <span class="hl">outputs/presentation.pptx</span>
+
+<span class="hl2">テンプレートPPTXがあればそれをベースにすること。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">122</div><div class="tip-title">スライドの構成は「1スライド1メッセージ」で指示する</div></div>
+    <div class="tip-body">
+      <p>情報を詰め込んだスライドは聴衆に伝わらない。AIにスライド構成を作らせる際は「各スライドのキーメッセージを1文で」と指定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>スライド構成案</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/abstract.tex</span> を元に、15分の学会発表用スライド構成を作成して。
+
+<span class="hl3">ルール:</span>
+- 各スライドのキーメッセージを1文で記載
+- 使用する図表を指定
+- 合計12-15枚
+- <span class="hl2">構成: 背景(3枚) → 方法(2枚) → 結果(5枚) → 考察(2枚) → まとめ(1枚)</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">123</div><div class="tip-title">既存テンプレートPPTXを活用する</div></div>
+    <div class="tip-body">
+      <p>ゼロからデザインするのではなく、所属機関のテンプレートPPTXをベースにする。python-pptxではスライドレイアウトを指定して既存デザインを継承できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>テンプレート活用</div>
+        <pre class="prompt-code"><span class="hl">#file:templates/university_template.pptx</span> をテンプレートとして使い、
+このファイルのスライドレイアウト一覧をまず表示して。
+その後、<span class="hl2">"Title and Content" レイアウト</span>を使って
+各結果スライドを生成して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">124</div><div class="tip-title">発表原稿（スピーカーノート）をAIに下書きさせる</div></div>
+    <div class="tip-body">
+      <p>スライドの内容を元に、各スライドのスピーカーノートをAIに生成させる。時間配分の目安も含めると練習に使える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>スピーカーノート生成</div>
+        <pre class="prompt-code">各スライドのスピーカーノートを作成して。
+
+<span class="hl3">条件:</span>
+- 1スライドあたり45-60秒（100-120語）の分量
+- 口語体で、読み上げ用に書くこと
+- <span class="hl2">「このスライドでは...」で始めない（聴衆への語りかけ形式で）</span>
+- 図を指し示す箇所は「ご覧のように」等の表現で明示</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">125</div><div class="tip-title">図のスライド配置はサイズとマージンを数値指定する</div></div>
+    <div class="tip-body">
+      <p>python-pptx で図を配置する際、「適当に」ではなくインチ単位でサイズとマージンを指定する。プロジェクターでの見やすさが格段に変わる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>図配置の数値指定</div>
+        <pre class="prompt-code">図のスライド配置ルール:
+<span class="hl2">- スライドサイズ: 13.333 x 7.5 インチ (16:9)</span>
+<span class="hl2">- 図の最大幅: 11インチ、最大高さ: 5.5インチ</span>
+<span class="hl2">- 左マージン: 1インチ、上マージン: 1.5インチ</span>
+<span class="hl2">- アスペクト比を維持して縮小</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">126</div><div class="tip-title">学会発表用の「質疑応答想定」をAIに作らせる</div></div>
+    <div class="tip-body">
+      <p>発表練習の仕上げとして、AIに研究内容の弱点を突く質問を生成させる。回答案も作れるので、想定問答集として使える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>想定質問生成</div>
+        <pre class="prompt-code"><span class="hl">#file:paper/main.tex</span> を読んで、学会発表で想定される質問を10個作成して。
+
+<span class="hl3">分類:</span>
+- 方法論への質問 (3個)
+- 結果の解釈への質問 (3個)
+- 限界・今後の展望への質問 (2個)
+- 意地悪な質問 (2個)
+
+<span class="hl2">各質問に対する回答案（3文以内）も付けて。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">127</div><div class="tip-title">ポスター発表用のレイアウトもコードで生成できる</div></div>
+    <div class="tip-body">
+      <p>A0ポスターも python-pptx で生成可能。セクション配置をグリッドで指定すれば、データ更新時にポスターを丸ごと再生成できる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">128</div><div class="tip-title">色のアクセシビリティを意識したカラーパレットを使う</div></div>
+    <div class="tip-body">
+      <p>色覚多様性に配慮しないスライドは学会では失格。AIにカラーユニバーサルデザインのパレットを生成させる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>アクセシブルなカラーパレット</div>
+        <pre class="prompt-code">色覚多様性に配慮した5色のカラーパレットを提案して。
+<span class="hl2">- okabe-ito パレットベース</span>
+<span class="hl2">- 各色のHEXコード、RGB値</span>
+<span class="hl2">- matplotlib / seaborn での指定方法</span>
+- 印刷時（グレースケール）でも区別可能なこと</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">129</div><div class="tip-title">スライドのテキスト量を機械的に制限する</div></div>
+    <div class="tip-body">
+      <p>1スライドに文字を詰め込みすぎないよう、AIにテキスト量の制約を課す。「箇条書き5項目以内、各項目15字以内」のように数値で指定する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>1スライドに長文の説明を3段落</div>
+        <div class="compare-good"><span class="compare-label">OK</span>キーメッセージ1文 + 箇条書き3-5項目（各15字以内）</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">130</div><div class="tip-title">データ更新→図再生成→スライド更新をMakefileで一気通貫にする</div></div>
+    <div class="tip-body">
+      <p>データが更新されるたびに図を再作成し、スライドを再生成する一連の流れをMakefileで自動化する。ボタン一つで最新版スライドが完成する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>Makefile統合</div>
+        <pre class="prompt-code">以下のパイプラインをMakefileに書いて:
+
+<span class="hl3">1.</span> <span class="hl">make figures</span> — src/plot_*.py を実行して figures/ に PNG 生成
+<span class="hl3">2.</span> <span class="hl">make slides</span>  — figures/ の図を使って PPTX 生成
+<span class="hl3">3.</span> <span class="hl">make all</span>     — 上記を順番に実行
+
+<span class="hl2">依存関係を正しく設定して、変更がないファイルは再生成しないこと。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">131</div><div class="tip-title">Marp でMarkdown→スライド変換する選択肢も検討する</div></div>
+    <div class="tip-body">
+      <p>python-pptxが重い場合、MarpでMarkdownからスライドを生成する方法もある。AIにMarkdownスライドを書かせれば、Git管理もしやすい。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>Marpスライド生成</div>
+        <pre class="prompt-code">Marp形式のMarkdownスライドを作成して。
+
+<span class="hl3">フロントマター:</span>
+---
+marp: true
+theme: default
+paginate: true
+---
+
+<span class="hl2">各スライドは "---" で区切り、画像は ![bg right:50%](path) で配置。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">132</div><div class="tip-title">発表時間のシミュレーションをAIにさせる</div></div>
+    <div class="tip-body">
+      <p>スピーカーノートの語数から発表時間を推定できる。AIに「日本語なら1分=300字、英語なら1分=130語」で計算させ、時間オーバーのスライドを特定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>時間見積もり</div>
+        <pre class="prompt-code">各スライドのスピーカーノートの文字数を数えて、
+<span class="hl2">1分あたり300文字</span>で発表時間を推定して。
+
+合計が15分を超える場合は、<span class="hl3">削減すべきスライド</span>を提案して。</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 検証・品質管理 (133-148) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="verify">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(74,222,128,0.15)">&#x2705;</div>
+    <h2>検証・品質管理 ─ AI出力を信じるな、検証せよ</h2>
+    <span class="count">16 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">133</div><div class="tip-title">AI出力の「もっともらしさ」に騙されるな</div></div>
+    <div class="tip-body">
+      <p>AIは自信たっぷりに間違える。特に統計結果、文献引用、数値計算は必ず独立に検証する。「AIが言ったから正しい」は研究者として致命的。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>AIの検定結果をそのまま論文に記載</div>
+        <div class="compare-good"><span class="compare-label">OK</span>AIの検定結果をR/SPSS/手計算で再検証してから記載</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">134</div><div class="tip-title">「別のAIモデルに同じ質問をする」クロスバリデーション</div></div>
+    <div class="tip-body">
+      <p>Copilotが出した解析コードをClaude Codeにレビューさせる（またはその逆）。2つのモデルが同じ結論に達するなら信頼度が上がる。食い違えば要精査。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>コードレビュー依頼</div>
+        <pre class="prompt-code"><span class="hl">#file:src/analysis.py</span> の統計解析コードをレビューして。
+
+<span class="hl2">確認ポイント:</span>
+- 検定の選択は適切か（仮定を満たしているか）
+- 多重比較補正は必要ないか
+- サンプルサイズは十分か
+- 結果の解釈は正しいか
+
+<span class="hl3">問題があれば修正コードも提示して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">135</div><div class="tip-title">テストデータで出力を検証する</div></div>
+    <div class="tip-body">
+      <p>AIが生成した解析コードには、結果が既知の小さなテストデータを通す。期待値と一致しなければコードにバグがある。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>テストデータ作成</div>
+        <pre class="prompt-code">以下の解析パイプラインのテスト用に、
+<span class="hl2">結果が手計算で検証できる</span>小さなダミーデータ(n=5)を作成して。
+
+<span class="hl3">条件:</span>
+- 2群、各n=5
+- 群間に明確な差がある（p &lt; 0.05 になるはず）
+- 手計算で t値と p値を検算できる値にする</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">136</div><div class="tip-title">assert文で中間結果を自動チェックする</div></div>
+    <div class="tip-body">
+      <p>データ処理の各ステップにassert文を入れる。行数が減りすぎていないか、値の範囲が妥当か、NaNが混入していないかを機械的に検証できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>assert文の挿入</div>
+        <pre class="prompt-code"><span class="hl">#file:src/preprocess.py</span> の各処理ステップの後に assert文を追加して:
+
+<span class="hl2">assert len(df) &gt; 0, "データが空です"</span>
+<span class="hl2">assert df['concentration'].notna().all(), "NaN値が含まれています"</span>
+<span class="hl2">assert (df['concentration'] &gt;= 0).all(), "負の濃度値があります"</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">137</div><div class="tip-title">統計検定の仮定チェックを毎回必ず実行する</div></div>
+    <div class="tip-body">
+      <p>t検定の正規性、等分散性。ANOVAの独立性。カイ二乗検定の期待度数。仮定を確認せずに検定するのは無意味。AIに仮定チェックを含めるよう常に指示する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>仮定チェック込みの検定</div>
+        <pre class="prompt-code">SA群とSB群の k_obs を比較して。<span class="hl2">必ず以下の手順で:</span>
+
+<span class="hl3">1.</span> 正規性検定 (Shapiro-Wilk)
+<span class="hl3">2.</span> 等分散性検定 (Levene)
+<span class="hl3">3.</span> 結果に応じて Welch t検定 or Mann-Whitney U
+<span class="hl3">4.</span> 効果量 (Cohen's d or rank-biserial r)
+<span class="hl3">5.</span> 検定選択の根拠を明記</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">138</div><div class="tip-title">「サニティチェック」を習慣化する</div></div>
+    <div class="tip-body">
+      <p>AIの出力を受け取ったら、まず常識的に妥当か確認する。「酵素反応速度が光速を超えている」「p値が負」のような明らかなおかしさに気づく力が必要。</p>
+      <ul class="checklist">
+        <li>数値のオーダーは妥当か（単位の変換ミスは頻出）</li>
+        <li>サンプルサイズは正しいか（フィルタで減りすぎていないか）</li>
+        <li>グラフの軸ラベルと実際のデータは一致しているか</li>
+        <li>結果の方向性は仮説と整合するか（逆転していないか）</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">139</div><div class="tip-title">コード生成後に「このコードの問題点を指摘して」と聞く</div></div>
+    <div class="tip-body">
+      <p>AIに自己レビューさせるだけでも、明らかなバグやエッジケースの見落としを検出できる。完璧ではないが、ゼロよりはるかに良い。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>自己レビュー依頼</div>
+        <pre class="prompt-code">今生成したコードについて、以下の観点で問題点を指摘して:
+<span class="hl2">- エッジケース（空データ、NaN、ゼロ除算）</span>
+<span class="hl2">- パフォーマンス（大規模データで遅くならないか）</span>
+<span class="hl2">- 科学的正確性（統計手法の選択は適切か）</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">140</div><div class="tip-title">品質チェックリストを .md ファイルで管理する</div></div>
+    <div class="tip-body">
+      <p>解析完了時のチェック項目をMarkdownファイルにまとめ、AIに各項目を確認させる。チーム全員が同じ基準で品質管理できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>品質チェック実行</div>
+        <pre class="prompt-code"><span class="hl">#file:.claude/quality_checklist.md</span> のチェック項目に従って、
+<span class="hl">#file:src/analysis.py</span> と <span class="hl">#file:results/</span> を検証して。
+
+各項目について <span class="hl2">PASS/FAIL</span> と根拠を報告して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">141</div><div class="tip-title">外れ値処理の根拠を必ず記録する</div></div>
+    <div class="tip-body">
+      <p>AIに外れ値を除去させた場合、「なぜ除去したか」「どの基準で判定したか」「除去前後で結論は変わるか」を必ず記録する。恣意的なデータ除外は研究不正になりうる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>外れ値処理の記録</div>
+        <pre class="prompt-code">外れ値処理を実行して、以下を報告して:
+<span class="hl2">1. 使用した判定基準（IQR法, 3σ法, etc.）</span>
+<span class="hl2">2. 除去されたデータ点の数と割合</span>
+<span class="hl2">3. 除去前後の統計量の変化</span>
+<span class="hl2">4. 除去前後で統計的有意性が変わるかどうか</span>
+
+<span class="dim">感度解析として、外れ値を含めた結果もSupplementaryに残す。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">142</div><div class="tip-title">可視化で結果を直感的に検証する</div></div>
+    <div class="tip-body">
+      <p>数値だけでは気づけない問題も、グラフにすれば一目瞭然。AIに解析コードを書かせたら、必ず結果の可視化も依頼する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>「t検定を実行して p値を報告して」だけ</div>
+        <div class="compare-good"><span class="compare-label">OK</span>「t検定を実行して、データ分布のヒストグラムとboxplotも出力して」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">143</div><div class="tip-title">ログ出力を仕込んでおく</div></div>
+    <div class="tip-body">
+      <p>AIが生成したパイプラインには logging を仕込む。各ステップの入出力行数、処理時間、中間統計量を記録しておけば、問題発生時に原因を追跡できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ログ追加</div>
+        <pre class="prompt-code"><span class="hl">#file:src/pipeline.py</span> に Python logging を追加して:
+
+<span class="hl2">- 各ステップの開始・終了時刻</span>
+<span class="hl2">- 入力データの行数・列数</span>
+<span class="hl2">- 処理後のデータの行数（フィルタで何行減ったか）</span>
+<span class="hl2">- 基本統計量（mean, std, min, max）</span>
+
+ログレベルは INFO でファイル出力。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">144</div><div class="tip-title">型ヒントを付けさせてmypyで静的チェックする</div></div>
+    <div class="tip-body">
+      <p>AIが生成したPythonコードに型ヒントを追加させ、mypyで静的型チェックを走らせる。実行前にバグの一部を検出できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>型ヒント追加</div>
+        <pre class="prompt-code"><span class="hl">#file:src/analysis.py</span> の全関数に型ヒントを追加して。
+DataFrame を受け取る関数は <span class="hl2">pd.DataFrame</span> で、
+戻り値が辞書なら <span class="hl2">dict[str, float]</span> のように具体的に。
+
+<span class="dim">追加後、mypy src/ で通ることを確認して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">145</div><div class="tip-title">pytestでユニットテストを書かせる</div></div>
+    <div class="tip-body">
+      <p>解析関数にはテストが必要。AIにテストケースを生成させれば、関数の仕様が明確になり、リファクタリング時の安全網にもなる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>テスト生成</div>
+        <pre class="prompt-code"><span class="hl">#file:src/stats_utils.py</span> の全関数に対する pytest テストを作成して。
+
+<span class="hl3">テストケース:</span>
+- 正常系: 期待通りの入力で正しい出力が返るか
+- 異常系: 空データ、NaN、負の値での挙動
+- 境界値: n=1, n=2 のような最小サンプルサイズ
+
+出力先: <span class="hl">tests/test_stats_utils.py</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">146</div><div class="tip-title">異なる手法で同じ結果を確認する（三角測量）</div></div>
+    <div class="tip-body">
+      <p>重要な結果は、異なるアプローチで検証する。例えばpandasで計算した結果をnumpyでも計算して一致するか確認。AIに両方のコードを書かせれば手間は少ない。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">147</div><div class="tip-title">「意図的にバグを入れて」AIのレビュー能力をテストする</div></div>
+    <div class="tip-body">
+      <p>AIのコードレビュー能力を過信しない。意図的にバグを入れたコードをレビューさせて、検出できるか確認する。検出できないバグのタイプを把握しておく。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">148</div><div class="tip-title">品質管理の記録をGitに残す</div></div>
+    <div class="tip-body">
+      <p>「AIにどんな指示を出し、どんな検証をしたか」をコミットメッセージやREADMEに記録する。将来の再現性と説明責任のために不可欠。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>検証済みコミット</div>
+        <pre class="prompt-code"><span class="dim"># コミットメッセージ例:</span>
+feat(analysis): Welch t-test for SA vs SB comparison
+
+<span class="hl2">- Normality checked: Shapiro-Wilk p=0.32 (SA), p=0.18 (SB)</span>
+<span class="hl2">- Equal variance rejected: Levene p=0.003 → Welch t-test</span>
+<span class="hl2">- Results verified against R output</span>
+<span class="hl2">- AI-assisted: code generated by Copilot, reviewed by human</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- デバッグ・トラブルシュート (149-160) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="debug">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(248,113,113,0.15)">&#x1F41B;</div>
+    <h2>デバッグ・トラブルシュート ─ AIコードの不具合対処</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">149</div><div class="tip-title">エラーメッセージ全文を貼って質問する</div></div>
+    <div class="tip-body">
+      <p>「エラーが出ました」だけでは解決できない。トレースバック全文を貼ることでAIが正確に原因を特定できる。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>「pandasでエラーが出ます。直して」</div>
+        <div class="compare-good"><span class="compare-label">OK</span>「以下のエラーが出ます: [トレースバック全文を貼り付け]。#file:src/analysis.py の該当箇所を修正して」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">150</div><div class="tip-title">@terminal でターミナルエラーを直接参照させる（Copilot）</div></div>
+    <div class="tip-body">
+      <p>Copilot Chat では @terminal を使えばターミナルの出力を自動的にコンテキストに含められる。エラーをコピペする手間が省ける。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>ターミナルエラー参照</div>
+        <pre class="prompt-code"><span class="hl">@terminal</span> このエラーの原因を特定して修正案を出して。
+<span class="hl2">修正コードだけでなく、なぜこのエラーが発生したかの説明も含めて。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">151</div><div class="tip-title">「最小再現コード」を作ってからデバッグを頼む</div></div>
+    <div class="tip-body">
+      <p>大きなスクリプト全体を渡すとAIも混乱する。問題を再現する最小限のコードを切り出してから質問すると、的確な回答が得られる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>最小再現コード依頼</div>
+        <pre class="prompt-code"><span class="hl">#file:src/pipeline.py</span> の line 145 付近で ValueError が出る。
+<span class="hl2">まず問題を再現する最小限のコードスニペットを作成して、</span>
+それから原因を特定して修正して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">152</div><div class="tip-title">「前回うまくいったコード」との差分を確認させる</div></div>
+    <div class="tip-body">
+      <p>AIが修正を重ねるうちに以前動いていたコードを壊すことがある。Git diff を見せて「この変更のどこが問題か」を分析させる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>diff分析</div>
+        <pre class="prompt-code">git diff HEAD~3 -- src/analysis.py の変更内容を分析して、
+<span class="hl2">動かなくなった原因がどの変更にあるか特定して。</span>
+
+修正は最小限に。動いていた部分は戻すこと。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">153</div><div class="tip-title">ライブラリのバージョン不一致を疑う</div></div>
+    <div class="tip-body">
+      <p>AIが学習したバージョンと手元のバージョンが違えば、存在しない引数やAPIを使ったコードが生成される。pip freeze の出力を共有すると解決が早い。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>バージョン確認</div>
+        <pre class="prompt-code">このエラー: <span class="hl3">TypeError: unexpected keyword argument 'numeric_only'</span>
+
+現在の環境: pandas==1.5.3
+<span class="hl2">このバージョンで動くように修正して。</span>
+今後のために requirements.txt のバージョンも固定して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">154</div><div class="tip-title">print文デバッグを恥じるな、むしろAIに入れさせろ</div></div>
+    <div class="tip-body">
+      <p>複雑なデバッガよりprint文の方が早いことは多い。AIに「各ステップの入出力をprintで表示するデバッグ版」を作らせる。問題解決後に除去するのもAIに任せる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>デバッグprint挿入</div>
+        <pre class="prompt-code"><span class="hl">#file:src/preprocess.py</span> の各処理ステップの前後に
+デバッグ用printを追加して:
+<span class="hl2">print(f"[DEBUG] Step X: df.shape={df.shape}, columns={list(df.columns)}")</span>
+
+<span class="dim">問題解決後に「デバッグprintを全て除去して」と指示すればOK</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">155</div><div class="tip-title">「同じエラーを3回直させたら」戦略を変える</div></div>
+    <div class="tip-body">
+      <p>AIが同じエラーをループ的に修正・再発させる場合、問題の切り分けが間違っている。一度立ち止まって「このエラーの根本原因を5つ仮説として列挙して」と頼む。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">156</div><div class="tip-title">データ型の不一致は頻出バグの第1位</div></div>
+    <div class="tip-body">
+      <p>CSVを読み込んだ際の自動型推論が原因で、数値が文字列になっている・日付がobject型になっているなどのバグが多発する。dtypesの確認を習慣にする。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>データ型チェック</div>
+        <pre class="prompt-code">データ読み込み直後に以下を確認して:
+<span class="hl2">print(df.dtypes)</span>
+<span class="hl2">print(df.head())</span>
+<span class="hl2">print(df.describe())</span>
+
+<span class="hl3">期待する型と実際の型が違う列があれば、明示的に変換して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">157</div><div class="tip-title">メモリ不足エラーはチャンク処理で解決する</div></div>
+    <div class="tip-body">
+      <p>大規模データでMemoryErrorが出たら、AIにチャンク処理版のコードを書かせる。pandas.read_csv(chunksize=N) で分割読み込みするのが定石。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>チャンク処理</div>
+        <pre class="prompt-code"><span class="hl">#file:src/analysis.py</span> がメモリ不足で落ちる。
+<span class="hl2">pd.read_csv(chunksize=10000)</span> を使って
+チャンク単位で処理するように書き直して。
+最終結果は全チャンクの集計結果を統合すること。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">158</div><div class="tip-title">パス問題は os.path / pathlib で解決する</div></div>
+    <div class="tip-body">
+      <p>WindowsとLinuxでパスの区切り文字が違うため、ハードコードしたパスは環境を変えると動かない。pathlib.Path を使うようAIに指示する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>path = "data/raw/experiment_001.csv"</div>
+        <div class="compare-good"><span class="compare-label">OK</span>path = Path("data") / "raw" / "experiment_001.csv"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">159</div><div class="tip-title">try-except で握りつぶさず、適切にハンドリングする</div></div>
+    <div class="tip-body">
+      <p>AIは安易に「except: pass」を書きがち。エラーを握りつぶすと原因不明のバグになる。最低限ログに記録するよう指示する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>try: ... except: pass</div>
+        <div class="compare-good"><span class="compare-label">OK</span>try: ... except ValueError as e: logger.error(f"値エラー: {e}"); raise</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">160</div><div class="tip-title">環境構築の問題はDockerで根本解決する</div></div>
+    <div class="tip-body">
+      <p>「自分の環境では動くのに他の人では動かない」はDockerで解決する。AIにDockerfileを書かせれば、環境構築の問題を再現性ごと解決できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>Dockerfile生成</div>
+        <pre class="prompt-code"><span class="hl">#file:requirements.txt</span> を元に、この解析プロジェクト用の Dockerfile を作成して。
+
+<span class="hl3">要件:</span>
+- ベースイメージ: python:3.11-slim
+- 必要なシステムライブラリも含める
+- 非rootユーザーで実行
+- <span class="hl2">WORKDIR は /app</span>
+- データは volume でマウントする想定</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- チーム運用 (161-172) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="team">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(91,141,239,0.15)">&#x1F465;</div>
+    <h2>チーム運用 ─ 複数人でAIエージェントを活用する</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">161</div><div class="tip-title">copilot-instructions.md をチーム全員で共有する</div></div>
+    <div class="tip-body">
+      <p>指示ファイルをリポジトリに含めてGit管理する。チーム全員が同じAI設定で作業すれば、コードの一貫性が保たれる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>チーム共有用 .github/copilot-instructions.md</div>
+        <pre class="prompt-code"><span class="hl">## プロジェクト規約</span>
+- Python 3.11, pandas &gt;= 2.0
+- コードスタイル: PEP 8 + black
+- テスト: pytest, カバレッジ 80%以上
+- <span class="hl2">data/raw/ は読み取り専用</span>
+- seed=42 を全ての乱数生成で使用
+
+<span class="hl">## 命名規則</span>
+- 関数: snake_case, 動詞で始める
+- 変数: 略語を避ける (conc, not c)</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">162</div><div class="tip-title">新メンバーのオンボーディングにAIを活用する</div></div>
+    <div class="tip-body">
+      <p>新メンバーがプロジェクトに参加したら、AIにコードベースの概要を説明させる。READMEを読むより対話的に理解が進む。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>プロジェクト概要</div>
+        <pre class="prompt-code"><span class="hl">@workspace</span> このプロジェクトの全体構造を説明して:
+<span class="hl2">- ディレクトリ構成と各フォルダの役割</span>
+<span class="hl2">- データの流れ（入力→処理→出力）</span>
+<span class="hl2">- 主要なスクリプトとその依存関係</span>
+<span class="hl2">- 実行手順（初期セットアップから結果出力まで）</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">163</div><div class="tip-title">カスタムコマンド（スラッシュコマンド）を共有する</div></div>
+    <div class="tip-body">
+      <p>Claude Code の .claude/commands/ に定義したカスタムコマンドはGit管理できる。チーム共通の解析手順をコマンド化しておけば、誰でも同じ品質で作業できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>.claude/commands/validate.md</div>
+        <pre class="prompt-code"><span class="hl"># データ検証コマンド</span>
+$ARGUMENTS で指定されたCSVファイルを検証:
+
+1. カラム名が <span class="hl">#file:data/metadata.md</span> と一致するか
+2. データ型は正しいか
+3. 欠損値の割合
+4. 値の範囲は妥当か
+5. 重複行はないか
+
+結果を表形式で報告。問題があれば修正コードも提示。
+
+<span class="dim">→ /validate data/raw/experiment_001.csv で実行</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">164</div><div class="tip-title">PRレビューにAIを組み込む</div></div>
+    <div class="tip-body">
+      <p>Pull Requestのレビューで、まずAIにコードの問題点を洗い出させてから人間がレビューする。人間は科学的な正しさと設計判断に集中できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>PRレビュー</div>
+        <pre class="prompt-code">git diff main...HEAD の変更内容をレビューして:
+
+<span class="hl2">1. バグの可能性がある箇所</span>
+<span class="hl2">2. テストが不足している箇所</span>
+<span class="hl2">3. パフォーマンス上の懸念</span>
+<span class="hl2">4. コーディング規約違反</span>
+
+<span class="hl3">重大度を Critical/Warning/Info で分類して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">165</div><div class="tip-title">コーディング規約をlinterで自動化する</div></div>
+    <div class="tip-body">
+      <p>AIにコードスタイルを「お願い」するより、ruff/black/isort で機械的に強制する方が確実。pre-commitフックに設定すればコミット時に自動整形される。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>pre-commit設定</div>
+        <pre class="prompt-code">.pre-commit-config.yaml を作成して:
+<span class="hl2">- ruff (lint + format)</span>
+<span class="hl2">- mypy (型チェック)</span>
+<span class="hl2">- pytest (テスト実行)</span>
+
+<span class="dim">CI/CDでも同じチェックが走るようにGitHub Actionsも作成して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">166</div><div class="tip-title">AI利用ポリシーをチームで明文化する</div></div>
+    <div class="tip-body">
+      <p>「AIで生成したコードの検証責任は誰にあるか」「機密データをAIに渡してよいか」をチームで議論し、ポリシーを文書化する。曖昧なまま進めるとトラブルの元。</p>
+      <ul class="checklist">
+        <li>AIに渡してよいデータの範囲（個人情報、未公開データ）</li>
+        <li>AI生成コードの検証プロセス（誰がどう確認するか）</li>
+        <li>論文でのAI利用の開示方法</li>
+        <li>使用するAIツールとバージョンの記録</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">167</div><div class="tip-title">「プロンプトライブラリ」をチームで蓄積する</div></div>
+    <div class="tip-body">
+      <p>うまくいったプロンプトを共有フォルダに蓄積する。新メンバーが車輪の再発明をしなくて済み、チーム全体の生産性が上がる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>prompts/ フォルダ構成</div>
+        <pre class="prompt-code"><span class="hl">prompts/</span>
+  <span class="hl2">eda.md</span>          — 探索的データ解析用プロンプト
+  <span class="hl2">stats_test.md</span>   — 統計検定用プロンプト
+  <span class="hl2">figure.md</span>       — 図表生成用プロンプト
+  <span class="hl2">paper_review.md</span> — 論文推敲用プロンプト
+  <span class="hl2">debug.md</span>        — デバッグ用プロンプト</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">168</div><div class="tip-title">コードレビューで「AIが書いた」を言い訳にしない</div></div>
+    <div class="tip-body">
+      <p>AIが書いたコードであっても、コミットした人間に責任がある。「AIが書いたから分からない」は通用しない。理解できないコードはコミットしない。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">169</div><div class="tip-title">共通のMakefile/タスクランナーで作業を標準化する</div></div>
+    <div class="tip-body">
+      <p>「make data」「make test」「make figures」のように、チーム全員が同じコマンドで同じ処理を実行できるようにする。AIへの指示も統一できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>Makefile作成</div>
+        <pre class="prompt-code">以下のターゲットを持つMakefileを作成して:
+
+<span class="hl">make setup</span>    — 仮想環境作成とパッケージインストール
+<span class="hl">make data</span>     — data/raw/ → data/processed/ の前処理
+<span class="hl">make analysis</span> — 統計解析の実行
+<span class="hl">make figures</span>  — 図表の生成
+<span class="hl">make test</span>     — テスト実行
+<span class="hl">make all</span>      — 上記全て順番に実行
+
+<span class="hl2">各ターゲット間の依存関係も正しく設定すること。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">170</div><div class="tip-title">.gitignoreでAI生成の中間ファイルを除外する</div></div>
+    <div class="tip-body">
+      <p>AIが作業中に生成するテスト用ファイル、デバッグ出力、一時的なプロットを .gitignore に追加して、リポジトリを清潔に保つ。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>.gitignore更新</div>
+        <pre class="prompt-code">.gitignore に以下を追加して:
+<span class="hl2"># AI生成の一時ファイル</span>
+*.tmp
+debug_*.py
+test_output/
+__pycache__/
+.claude/settings.local.json</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">171</div><div class="tip-title">定期的に「AIなしで同じ作業ができるか」を確認する</div></div>
+    <div class="tip-body">
+      <p>AIに依存しすぎると、AIが使えない環境（オフライン、セキュリティ制限）で作業が止まる。基礎的な統計やプログラミングのスキルは維持する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">172</div><div class="tip-title">AIの利用コストを意識してチーム予算を管理する</div></div>
+    <div class="tip-body">
+      <p>Claude Code のAPI利用料やCopilotのサブスクリプション費用はチーム規模に比例する。月次でコストを確認し、費用対効果の高い使い方を議論する。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 再現性・信頼性 (173-184) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="reproducibility">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(34,211,238,0.15)">&#x1F504;</div>
+    <h2>再現性・信頼性 ─ 誰でも同じ結果を出せるように</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">173</div><div class="tip-title">乱数シードは最初に固定する</div></div>
+    <div class="tip-body">
+      <p>numpy, pandas, scikit-learn などの乱数を使う処理は、シードを固定しないと実行のたびに結果が変わる。プロジェクトの冒頭で統一シードを設定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>シード固定テンプレート</div>
+        <pre class="prompt-code"><span class="hl2">import numpy as np</span>
+<span class="hl2">import random</span>
+
+<span class="hl3">SEED = 42</span>
+np.random.seed(SEED)
+random.seed(SEED)
+
+<span class="dim"># scikit-learn は各関数に random_state=SEED を渡す
+# PyTorch: torch.manual_seed(SEED); torch.cuda.manual_seed_all(SEED)</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">174</div><div class="tip-title">requirements.txt はバージョンを完全固定する</div></div>
+    <div class="tip-body">
+      <p>「pandas」ではなく「pandas==2.1.4」と書く。pip freeze > requirements.txt で現在の環境を正確に記録。半年後に同じ結果を再現するために必須。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>pandas<br>numpy<br>scipy</div>
+        <div class="compare-good"><span class="compare-label">OK</span>pandas==2.1.4<br>numpy==1.26.2<br>scipy==1.11.4</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">175</div><div class="tip-title">Docker で解析環境を丸ごとパッケージングする</div></div>
+    <div class="tip-body">
+      <p>requirements.txt だけでは OS レベルの依存関係（Cライブラリ等）を再現できない。Docker で環境ごと固定すれば完全な再現性が得られる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>解析用Dockerfile</div>
+        <pre class="prompt-code">再現性重視の解析用 Dockerfile を作成して:
+
+<span class="hl3">要件:</span>
+- マルチステージビルド（ビルド用 + 実行用）
+- <span class="hl">#file:requirements.txt</span> からパッケージインストール
+- <span class="hl2">非rootユーザー (researcher) で実行</span>
+- /data と /results を VOLUME として定義
+- ENTRYPOINT は python src/main.py
+
+<span class="dim">docker-compose.yml も作成して、ワンコマンドで実行可能にする。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">176</div><div class="tip-title">生データ（raw data）は絶対に変更しない</div></div>
+    <div class="tip-body">
+      <p>data/raw/ は読み取り専用にする。前処理後のデータは data/processed/ に別名で保存。この原則をcopilot-instructions.mdに書いておけばAIも守る。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>copilot-instructions.md に明記</div>
+        <pre class="prompt-code"><span class="hl">## データ規約（絶対遵守）</span>
+- <span class="hl3">data/raw/ は読み取り専用。絶対にファイルを変更・削除しない。</span>
+- 前処理後のデータは data/processed/ に保存
+- 中間データは data/interim/ に保存
+- 最終結果は results/ に保存</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">177</div><div class="tip-title">解析パイプラインの実行順序を明示的に管理する</div></div>
+    <div class="tip-body">
+      <p>「01_preprocess.py → 02_analysis.py → 03_visualize.py」のように番号付きスクリプトにするか、Makefile/Snakemakeで依存関係を定義する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>Snakefile作成</div>
+        <pre class="prompt-code">以下のパイプラインをSnakemakeで管理するSnakefileを作成して:
+
+<span class="hl3">rule preprocess:</span> data/raw/*.csv → data/processed/*.csv
+<span class="hl3">rule analyze:</span> data/processed/*.csv → results/stats.csv
+<span class="hl3">rule plot:</span> results/stats.csv → figures/*.png
+<span class="hl3">rule all:</span> 全ステップを実行
+
+<span class="hl2">各ルールの入出力ファイルを明示して依存関係を正しく定義。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">178</div><div class="tip-title">解析ログにタイムスタンプとGitハッシュを記録する</div></div>
+    <div class="tip-body">
+      <p>結果ファイルに「いつ、どのバージョンのコードで生成されたか」を自動記録する。後から「この図はどのコミットで作ったか」を追跡できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>メタデータ自動記録</div>
+        <pre class="prompt-code">全出力ファイルのヘッダーまたは付随するJSONに以下を自動記録して:
+<span class="hl2">- 実行日時 (ISO 8601)</span>
+<span class="hl2">- Git commit hash (subprocess で取得)</span>
+<span class="hl2">- Python バージョン</span>
+<span class="hl2">- 主要パッケージのバージョン</span>
+<span class="hl2">- 使用した乱数シード</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">179</div><div class="tip-title">設定パラメータは config.yaml で一元管理する</div></div>
+    <div class="tip-body">
+      <p>閾値、ファイルパス、シード値などをコード中にハードコードしない。config.yaml に集約しておけば、パラメータ変更時にコードを触らなくて済む。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>config.yaml 作成</div>
+        <pre class="prompt-code"><span class="hl">#file:src/analysis.py</span> からハードコードされた設定値を抽出して
+config.yaml に集約して:
+
+<span class="hl2">data:</span>
+  raw_dir: data/raw
+  processed_dir: data/processed
+<span class="hl2">analysis:</span>
+  seed: 42
+  alpha: 0.05
+  outlier_method: iqr
+  outlier_threshold: 1.5
+<span class="hl2">output:</span>
+  figure_dpi: 300
+  figure_format: png</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">180</div><div class="tip-title">CI/CDで解析パイプラインを自動テストする</div></div>
+    <div class="tip-body">
+      <p>GitHub Actions でプッシュのたびにテストデータで解析パイプライン全体を実行する。環境の変化による静かなバグを早期発見できる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>GitHub Actions設定</div>
+        <pre class="prompt-code">.github/workflows/test.yml を作成して:
+
+<span class="hl3">トリガー:</span> push, pull_request (main ブランチ)
+<span class="hl3">ジョブ:</span>
+1. Python 3.11 セットアップ
+2. pip install -r requirements.txt
+3. pytest tests/ --cov=src
+4. <span class="hl2">python src/main.py --config config_test.yaml</span>
+5. 結果ファイルの存在確認</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">181</div><div class="tip-title">データのハッシュ値で同一性を保証する</div></div>
+    <div class="tip-body">
+      <p>生データのMD5/SHA256ハッシュを記録しておけば、データが改変されていないことを機械的に検証できる。データ管理の基本。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>ハッシュ検証スクリプト</div>
+        <pre class="prompt-code">data/raw/ 内の全ファイルの SHA256 ハッシュを計算して
+<span class="hl">data/raw/checksums.sha256</span> に保存するスクリプトを作成して。
+
+<span class="hl2">検証モード: 保存済みハッシュと現在のファイルを比較して
+一致しないファイルを警告する機能も実装して。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">182</div><div class="tip-title">Jupyter Notebookよりスクリプト + 設定ファイルを推奨する</div></div>
+    <div class="tip-body">
+      <p>Notebookはセル実行順序の問題で再現性が低い。AIとの協働にはPythonスクリプト + config.yaml の構成が向いている。Notebookは探索的解析だけに限定する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>全処理を1つのNotebookに書き、セルを上下に行ったり来たり</div>
+        <div class="compare-good"><span class="compare-label">OK</span>探索はNotebook → 確定したらスクリプトに移行 → Makefileで管理</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">183</div><div class="tip-title">AIとの対話ログを保存する</div></div>
+    <div class="tip-body">
+      <p>重要な解析でAIにどんな指示を出し、どんな回答を得たかを記録する。後から「なぜこの手法を選んだか」を説明できるようにするため。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>対話ログ確認</div>
+        <pre class="prompt-code"><span class="dim"># Claude Code はセッションログを自動保存する</span>
+<span class="dim"># 重要な解析セッションのIDをREADMEに記録しておく:</span>
+
+<span class="hl">## 解析セッション記録</span>
+- 2026-03-15: k_obs統計解析 (session: abc123)
+- 2026-03-18: 図表生成 (session: def456)</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">184</div><div class="tip-title">論文のMethodsにAI利用を明記する</div></div>
+    <div class="tip-body">
+      <p>多くのジャーナルがAI利用の開示を要求している。使用したツール、バージョン、利用範囲を具体的に記述する。隠すのではなく透明にする。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>AI利用開示文の例</div>
+        <pre class="prompt-code"><span class="hl2">記述例（Methods末尾に追加）:</span>
+
+"Data analysis scripts were developed with assistance from
+GitHub Copilot (GPT-4 based, March 2026) and Claude Code
+(Claude Opus 4, Anthropic). All AI-generated code was reviewed
+and validated by the authors. Statistical results were
+independently verified using R (version 4.3.2)."</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 上級テク (185-195) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="advanced">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15)">&#x1F680;</div>
+    <h2>上級テク ─ AIエージェントを最大限活用する</h2>
+    <span class="count">11 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">185</div><div class="tip-title">Agent Mode を活用して複数ステップを自律実行させる</div></div>
+    <div class="tip-body">
+      <p>Copilot の Agent Mode (Ctrl+I → Agent) や Claude Code の自律モードでは、AIがファイル作成・編集・コマンド実行を連鎖的に行う。単純作業の自動化に最適。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>Agent Mode で一連の作業を実行</div>
+        <pre class="prompt-code"><span class="hl">@workspace</span> /new src/visualization.py を作成して:
+- <span class="hl">#file:data/metadata.md</span> を参照
+- <span class="hl">#file:styles/paper.mplstyle</span> を適用
+- 全実験データのboxplotを生成する関数
+- 経時変化のline plotを生成する関数
+- <span class="hl2">各関数にdocstringとテストを含める</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">186</div><div class="tip-title">マルチモデル戦略: 得意分野で使い分ける</div></div>
+    <div class="tip-body">
+      <p>全てを1つのAIに任せるのではなく、タスクに応じてツールを使い分ける。各AIの得意分野を把握して最適な組み合わせを見つける。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>全作業を Copilot だけで完結させようとする</div>
+        <div class="compare-good"><span class="compare-label">OK</span>コード補完はCopilot、複雑な設計はClaude Code、論文推敲は別途GPT-4</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">187</div><div class="tip-title">Claude Code のカスタムコマンドで反復作業を定型化する</div></div>
+    <div class="tip-body">
+      <p>.claude/commands/ にMarkdownファイルを置くと /コマンド名 で呼び出せる。解析手順、図表生成、品質チェックなどを定型化して時間を節約する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>.claude/commands/eda.md</div>
+        <pre class="prompt-code"><span class="hl"># 探索的データ解析 (EDA)</span>
+$ARGUMENTS で指定されたCSVファイルに対して:
+
+1. df.info() と df.describe() を実行
+2. 欠損値のヒートマップを出力
+3. 数値列の分布ヒストグラムを出力
+4. 相関行列のヒートマップを出力
+5. 結果を <span class="hl2">reports/eda_[ファイル名].html</span> に保存
+
+<span class="dim">→ /eda data/raw/experiment_001.csv で実行</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">188</div><div class="tip-title">MCP (Model Context Protocol) で外部ツールと連携する</div></div>
+    <div class="tip-body">
+      <p>Claude Code の MCP を使えば、データベース、API、ファイルシステムなど外部リソースにAIから直接アクセスできる。解析の自動化の幅が大きく広がる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>MCP設定例 (.claude/mcp.json)</div>
+        <pre class="prompt-code">{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem",
+               <span class="hl2">"/path/to/data"</span>]
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres",
+               <span class="hl2">"postgresql://localhost/research_db"</span>]
+    }
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">189</div><div class="tip-title">CLAUDE.md でプロジェクトのメモリを永続化する</div></div>
+    <div class="tip-body">
+      <p>Claude Code はセッションが切れると文脈を忘れる。CLAUDE.md にプロジェクトの規約、頻出パターン、過去の判断を書いておけば、新セッションでも即座に文脈を理解する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>CLAUDE.md の構成</div>
+        <pre class="prompt-code"><span class="hl">## プロジェクト概要</span>
+酵素反応速度の群間比較プロジェクト
+
+<span class="hl">## ビルド・テスト</span>
+- make test: pytest 実行
+- make data: 前処理パイプライン
+
+<span class="hl">## 重要な決定事項</span>
+- <span class="hl2">Welch t検定を使用（等分散性が棄却されたため）</span>
+- <span class="hl2">外れ値除去はIQR法（3σは正規性前提が強すぎるため）</span>
+
+<span class="hl">## 既知の問題</span>
+- experiment_003 は装置故障のため除外</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">190</div><div class="tip-title">Claude Code の並列実行で複数タスクを同時処理する</div></div>
+    <div class="tip-body">
+      <p>独立した複数の解析タスク（例: 実験A, B, Cの個別解析）は、Claude Code の複数セッションで並列実行できる。待ち時間を大幅に削減。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">191</div><div class="tip-title">GitHub Copilot Extensions でドメイン特化の機能を追加する</div></div>
+    <div class="tip-body">
+      <p>Copilot Extensions を使えば、研究分野特有のデータベースやAPIにCopilotからアクセスできる。PubMed検索やProtein Data Bankの照会などが対話的に可能になる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">192</div><div class="tip-title">プロンプトにメタ指示を含める（思考の連鎖を促す）</div></div>
+    <div class="tip-body">
+      <p>複雑な解析では「まず計画を立てて、各ステップの理由を説明してから実行して」と指示する。AIの推論プロセスが可視化され、間違いに気づきやすくなる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>メタ指示付きプロンプト</div>
+        <pre class="prompt-code">以下のデータ解析を実行して。ただし:
+<span class="hl2">1. まず解析計画を箇条書きで提示して</span>
+<span class="hl2">2. 各ステップで「なぜこの手法を選んだか」を説明して</span>
+<span class="hl2">3. 人間の確認が必要なポイントを明示して</span>
+4. その上でコードを実行して</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">193</div><div class="tip-title">大規模データは要約統計量をAIに渡す</div></div>
+    <div class="tip-body">
+      <p>100MBのCSVをそのままAIに渡すとトークン制限に引っかかる。head(10)、describe()、info() の出力を渡せば、AIはデータ構造を把握してコードを書ける。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>大規模データの扱い</div>
+        <pre class="prompt-code"><span class="dim"># データの概要（AIに渡す情報）</span>
+<span class="hl3">行数:</span> 1,245,678 行
+<span class="hl3">列数:</span> 15 列
+<span class="hl3">先頭5行:</span> [df.head().to_string() を貼り付け]
+<span class="hl3">基本統計:</span> [df.describe().to_string() を貼り付け]
+<span class="hl3">データ型:</span> [df.dtypes.to_string() を貼り付け]
+<span class="hl3">欠損値:</span> [df.isnull().sum().to_string() を貼り付け]
+
+<span class="hl2">この情報を元に、メモリ効率の良い前処理コードを書いて。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">194</div><div class="tip-title">GitHub Actions + Claude Code で定期解析を自動化する</div></div>
+    <div class="tip-body">
+      <p>新しいデータが追加されるたびに自動で解析パイプラインを実行し、結果をPRとして生成する。定常的なデータ更新作業を完全自動化できる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">195</div><div class="tip-title">複数ファイルの一括リファクタリングにAgent Modeを使う</div></div>
+    <div class="tip-body">
+      <p>関数名の変更、引数の追加、import文の整理など、複数ファイルにまたがるリファクタリングはAgent Modeの最も得意とする作業。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-claude">Claude Code</span>一括リファクタリング</div>
+        <pre class="prompt-code">src/ 内の全Pythonファイルに対して以下のリファクタリングを実行して:
+
+<span class="hl2">1. 関数 calc_kobs → calculate_k_observed にリネーム（全参照も更新）</span>
+<span class="hl2">2. 全関数にdocstring（Google style）を追加</span>
+<span class="hl2">3. 型ヒントを追加</span>
+<span class="hl2">4. import文をisortで整理</span>
+
+<span class="hl3">変更後にテストが全て通ることを確認して。</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- やりがちな失敗 (196-200) -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="pitfalls">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(248,113,113,0.15)">&#x26A0;</div>
+    <h2>やりがちな失敗 ─ これだけは避けよう</h2>
+    <span class="count">5 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">196</div><div class="tip-title">未検証のAI出力を論文に直接貼り付ける</div></div>
+    <div class="tip-body">
+      <p>AIが出した統計結果、文献引用、数値をそのまま論文に貼るのは研究不正と同等のリスク。全ての数値は独立に検証し、全ての引用はDOIで実在を確認する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>AIが「p=0.003」と返したのでそのまま論文に記載</div>
+        <div class="compare-good"><span class="compare-label">OK</span>AIの結果をR/手計算で再検証 → 一致を確認 → 論文に記載</div>
+      </div>
+      <p>特に危険: AIが生成した架空の文献引用。存在しない論文を引用すると査読で即リジェクト。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">197</div><div class="tip-title">コンテキストを与えずに曖昧な指示を出す</div></div>
+    <div class="tip-body">
+      <p>「このデータを解析して」だけでは、AIは何の検定をすべきかも、どの列を使うかもわからない。結果は的外れになり、修正の往復で時間を浪費する。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>「データを解析して」「グラフを作って」「統計して」</div>
+        <div class="compare-good"><span class="compare-label">OK</span>「SA群とSB群のk_obs列をWelch t検定で比較。効果量も算出。図はboxplot + strip。」</div>
+      </div>
+      <p>5分間のプロンプト推敲で、30分のやり直しを防げる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">198</div><div class="tip-title">AIの修正を無限に繰り返す（ループ地獄）</div></div>
+    <div class="tip-body">
+      <p>「ここを直して」→「今度はこっちが壊れた」→「直して」→「また壊れた」のループに入ったら要注意。3回直しても解決しない場合は、問題を分割するか、人間が手動で修正する方が早い。</p>
+      <ul class="checklist">
+        <li>3回修正してもダメ → 問題を小さく分割する</li>
+        <li>AIが同じ間違いを繰り返す → 別のアプローチを指示する</li>
+        <li>コードが複雑になりすぎた → git stashして最初からやり直す</li>
+        <li>そもそもAIに向かないタスク → 人間が手で書く</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">199</div><div class="tip-title">機密データ・個人情報をAIに渡してしまう</div></div>
+    <div class="tip-body">
+      <p>患者データ、未公開の研究データ、企業秘密をクラウドベースのAIに渡すのは情報漏洩リスク。データのプライバシーポリシーを必ず確認し、必要ならローカルモデルを使う。</p>
+      <ul class="checklist">
+        <li>個人情報は匿名化してからAIに渡す</li>
+        <li>所属機関のAI利用ポリシーを確認する</li>
+        <li>未公開データはローカル実行のAI（Ollama等）を検討する</li>
+        <li>APIの利用規約（学習に使われるか）を確認する</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">200</div><div class="tip-title">AIに依存しすぎて基礎力を失う</div></div>
+    <div class="tip-body">
+      <p>AIは便利だが、統計の基礎、プログラミングの基本、研究デザインの知識がなければ、AIの出力を評価できない。AIは「自転車」であって「自動運転車」ではない。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>「AIが選んだ検定だから正しいはず」と思考停止</div>
+        <div class="compare-good"><span class="compare-label">OK</span>「なぜWelch t検定が適切か」を自分で説明でき、AIの選択を評価できる</div>
+      </div>
+      <p>AIを使いこなすための最良の投資は、AI以前の基礎を固めること。統計学の教科書を読み、手計算で検定を一度やってみることが、AIとの協働力を最も高める。</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+<footer>
+  <p>研究開発 × AIエージェント実践Tips集 200選 | 2026年3月</p>
+  <p style="margin-top:0.5rem">各tipの効果はプロジェクトの状況により異なります。段階的に試してください。</p>
+</footer>
+</body>
+</html>
