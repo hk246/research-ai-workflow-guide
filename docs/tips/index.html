@@ -3570,10 +3570,1311 @@ $ARGUMENTS で指定されたCSVファイルに対して:
   </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 追加100Tips: プレゼン・論文に特化 (201-300) -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════ -->
+<!-- プレゼン設計原則 -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="pptx-design">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(251,191,36,0.15)">&#x1F3A8;</div>
+    <h2>プレゼン設計原則 ─ 伝わるスライドの土台</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">201</div><div class="tip-title">スライドの「目的」を最初に宣言する</div></div>
+    <div class="tip-body">
+      <p>AIに「スライドを作って」だけでは、報告なのか提案なのか説得なのかわからない。目的を明示することで構成・トーン・情報量が最適化される。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>目的の明示</div>
+        <pre class="prompt-code"><span class="hl3">【目的】</span>上司に追加予算（試薬代50万円）を承認してもらう
+<span class="hl3">【聴衆】</span>研究マネージャー（技術的背景あり、予算に厳しい）
+<span class="hl3">【時間】</span>10分（質疑5分）
+<span class="hl3">【キーメッセージ】</span>新触媒の初期データが非常に有望で、
+追加実験により学会発表と論文投稿に直結する</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">202</div><div class="tip-title">「1スライド = 1テイクアウェイ」を指示ファイルに書く</div></div>
+    <div class="tip-body">
+      <p>copilot-instructions.md に「各スライドには1つだけ伝えたいメッセージを持たせる」と書いておくと、AIが情報を詰め込みすぎるのを防げる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>copilot-instructions.md に追記</div>
+        <pre class="prompt-code"><span class="hl">## プレゼンルール</span>
+- 1スライド1メッセージ（タイトルがそのまま結論）
+- テキストは箇条書き5行以内
+- 図は1スライドに最大2つまで
+- フォントサイズ最小18pt</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">203</div><div class="tip-title">タイトルを「トピック型」ではなく「メッセージ型」にする</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: トピック型</span>「実験結果」「考察」「まとめ」</div>
+        <div class="compare-good"><span class="compare-label">OK: メッセージ型</span>「触媒Aは活性が3倍高い」「温度依存性はArrheniusに従う」</div>
+      </div>
+      <p>AIへの指示: 「スライドタイトルはトピックではなく、そのスライドの結論を1行で述べる形にして」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">204</div><div class="tip-title">スライド構成テンプレートを用途別に持つ</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>用途別テンプレート</div>
+        <pre class="prompt-code"><span class="hl3">進捗報告（8枚）:</span>
+表紙 → 目的 → 前回からの進捗 → 実験結果×3 → 課題 → 次のステップ
+
+<span class="hl3">学会発表（15枚）:</span>
+表紙 → 背景×2 → 目的 → 方法×2 → 結果×5 → 考察×2 → 結論 → 謝辞
+
+<span class="hl3">予算申請（6枚）:</span>
+表紙 → 課題 → 提案 → 予備データ → 計画・コスト → まとめ</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">205</div><div class="tip-title">「アウトライン → レビュー → 生成」の3ステップを守る</div></div>
+    <div class="tip-body">
+      <p>いきなり.pptxを作らせない。まずテキストでアウトラインを出させ、構成を確認してから生成する。修正コストが1/5以下になる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>段階的アプローチ</div>
+        <pre class="prompt-code"><span class="hl3">Step 1:</span> 「以下のデータで進捗報告スライドの
+         アウトライン（タイトル+要点のみ）を提案して」
+
+<span class="hl3">Step 2:</span> <span class="dim">→ 人間がアウトラインを修正</span>
+         「スライド3と4の順番を入れ替えて。
+          スライド5に統計結果の表を追加して」
+
+<span class="hl3">Step 3:</span> 「修正後のアウトラインで.pptxを生成して」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">206</div><div class="tip-title">色は3色ルールで指定する</div></div>
+    <div class="tip-body">
+      <p>メインカラー1色 + アクセント1色 + テキスト（黒/白）。AIに「配色を任せる」と派手になりがち。config.pyかcopilot-instructions.mdで固定する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>配色の指定</div>
+        <pre class="prompt-code"><span class="hl">## スライドの配色</span>
+- メイン: #003366（ネイビー）— 見出し、ヘッダー
+- アクセント: #E63946（赤）— 強調、重要数値
+- 背景: #FFFFFF、テキスト: #333333
+- グラフの色: config.py の GROUP_COLORS を使用</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">207</div><div class="tip-title">フォントは2種類まで</div></div>
+    <div class="tip-body">
+      <p>見出し用1つ + 本文用1つ。日本語プレゼンなら「メイリオ + 游ゴシック」や「Noto Sans JP」が安全。AIがフォントを変えないようルール化する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">208</div><div class="tip-title">余白を恐れるな ─ 情報密度の指定</div></div>
+    <div class="tip-body">
+      <p>AIはスペースを埋めたがる。「スライドの40%以上は余白にして」と明示するだけで見やすさが劇的に変わる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">209</div><div class="tip-title">スピーカーノートをAIに書かせる</div></div>
+    <div class="tip-body">
+      <p>スライドの内容は簡潔にして、詳細はスピーカーノートに書く。AIが得意な作業。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ノートの自動生成</div>
+        <pre class="prompt-code">各スライドにスピーカーノートを追加して:
+- スライドのキーメッセージの補足説明（3-5文）
+- 想定される質問と回答を1つ
+- 話す時間の目安（秒）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">210</div><div class="tip-title">聴衆に合わせた専門用語レベルを指定する</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">専門家向け</span>「k_obs のArrheniusプロットからEa = 45.2 kJ/molを算出」</div>
+        <div class="compare-good"><span class="compare-label">非専門家向け</span>「反応の速さを温度ごとに測定し、必要なエネルギーの壁を計算」</div>
+      </div>
+      <p>AIへの指示: 「聴衆は化学の専門知識がない経営層。専門用語には必ず平易な言い換えを添えて」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">211</div><div class="tip-title">データ量が多いときは「ハイライト→詳細→補足」構造</div></div>
+    <div class="tip-body">
+      <p>本スライドにはハイライト（最重要な数値のみ）、詳細は次スライドか、Appendixに回す。AIには「この表の中で最も重要な2つの数値を強調して」と指示する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">212</div><div class="tip-title">Appendixスライドを積極的に使う</div></div>
+    <div class="tip-body">
+      <p>質疑応答用のバックアップスライドをAIに作らせる。「本編に入れなかったデータや追加の検証結果をAppendixとして5枚追加して」で、質問に備えられる。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- プレゼン自動生成テクニック -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="pptx-gen">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(91,141,239,0.15)">&#x2699;</div>
+    <h2>プレゼン自動生成 ─ python-pptxで美しく</h2>
+    <span class="count">13 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">213</div><div class="tip-title">テンプレート.pptxを先に作って渡す</div></div>
+    <div class="tip-body">
+      <p>ゼロからpython-pptxで見た目を作るのは非効率。PowerPointでマスターテンプレート（配色・フォント・ロゴ配置）を作り、AIにはコンテンツ挿入だけ任せる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>テンプレート活用</div>
+        <pre class="prompt-code">presentations/template.pptx をテンプレートとして使い、
+以下の内容でスライドを生成して:
+- スライド1: タイトルスライド（レイアウト0）
+- スライド2-6: コンテンツ（レイアウト1）
+- 図の挿入は results/figures/ から
+
+<span class="hl3">テンプレートの配色・フォント・ロゴは変更しないこと。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">214</div><div class="tip-title">レイアウト番号を確認してから指示する</div></div>
+    <div class="tip-body">
+      <p>テンプレートのレイアウト番号はファイルごとに異なる。先にAIに確認させてから使う。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>レイアウト確認</div>
+        <pre class="prompt-code">presentations/template.pptx のスライドレイアウト一覧を表示して。
+各レイアウトのインデックス、名前、プレースホルダーの位置を出して。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">215</div><div class="tip-title">図の挿入位置とサイズをインチで指定する</div></div>
+    <div class="tip-body">
+      <p>python-pptxはインチ単位。AIに「いい感じに配置して」と言うと端に寄りすぎたり小さすぎたりする。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>位置・サイズの明示</div>
+        <pre class="prompt-code">図を以下の位置に挿入:
+- 左上: (left=1.0", top=1.8")
+- サイズ: width=8.0", height=4.5"
+- スライド全体: 13.33" × 7.5"（16:9）
+
+<span class="dim">// 中央配置の計算: left = (13.33 - width) / 2</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">216</div><div class="tip-title">表はpandas DataFrameから直接生成させる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>DataFrame→スライド表</div>
+        <pre class="prompt-code">results/tables/comparison.csv を読み込んで、
+スライド4にテーブルとして挿入して。
+
+スタイル:
+- ヘッダー行: 背景#003366、白文字、太字
+- データ行: 交互色（白/#F0F4F8）
+- p &lt; 0.05 のセルは太字+赤文字
+- フォントサイズ: 11pt
+- セル内余白: 上下0.05"</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">217</div><div class="tip-title">生成スクリプトをMakefileに登録する</div></div>
+    <div class="tip-body">
+      <p><code>make pptx</code> 一発で最新データからスライドを再生成。データ更新のたびに手動で図を貼り替える作業がゼロになる。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Makefile</div>
+        <pre class="prompt-code"><span class="hl">pptx:</span> figures stats
+	python scripts/generate_slides.py \
+		--template presentations/template.pptx \
+		--output presentations/progress_$(DATE).pptx \
+		--data results/</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">218</div><div class="tip-title">スライド生成スクリプトにデータ日付を自動挿入する</div></div>
+    <div class="tip-body">
+      <p>タイトルスライドのサブタイトルや、フッターにデータの最終更新日を自動で入れる。「いつのデータか」が常に明確になる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">219</div><div class="tip-title">Marp（Markdown → スライド）で高速プロトタイプ</div></div>
+    <div class="tip-body">
+      <p>社内ミーティング用のラフなスライドはMarpが最速。AIにMarkdownを書かせるだけでスライドになる。正式版はpython-pptxで。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Marp形式</div>
+        <pre class="prompt-code">以下の実験結果をMarp形式のMarkdownにして:
+- SA群の反応速度が3倍高かった
+- 温度依存性はArrheniusに従う
+- Ea = 45.2 kJ/mol
+
+<span class="dim">---
+marp: true
+theme: default
+---
+# タイトル
+のように書く</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">220</div><div class="tip-title">グラフの「解説テキスト」をスライドに自動配置する</div></div>
+    <div class="tip-body">
+      <p>図だけ貼っても伝わらない。図の横にキーメッセージを配置する構成をテンプレート化する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>図+解説レイアウト</div>
+        <pre class="prompt-code">スライドを以下のレイアウトで作成:
+- 左60%: results/figures/fig1_boxplot.png
+- 右40%: テキストボックス
+  ・キーポイント（箇条書き3点）
+  ・統計値（p, d, 95%CI）
+  ・1行の結論</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">221</div><div class="tip-title">アニメーションは使わない（自動生成時）</div></div>
+    <div class="tip-body">
+      <p>python-pptxではアニメーション制御が不安定。AIにアニメーションを指示すると表示崩れの原因になる。静的スライドで生成し、必要なら手動で追加する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">222</div><div class="tip-title">16:9と4:3のどちらかを最初に決める</div></div>
+    <div class="tip-body">
+      <p>スライドサイズを途中で変えると全レイアウトが崩れる。最初に指定し、copilot-instructions.md に書いておく。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">223</div><div class="tip-title">ロゴ・ページ番号はマスターに入れてAIに触らせない</div></div>
+    <div class="tip-body">
+      <p>テンプレートのスライドマスターにロゴとページ番号を設定済みにしておく。AIにはコンテンツエリアだけを操作させる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">224</div><div class="tip-title">出力後に必ずPowerPointで開いて確認する</div></div>
+    <div class="tip-body">
+      <p>python-pptx生成のスライドは稀にフォントが置換されたり、図の位置がずれることがある。自動テストでは検出できないので、目視確認は省略しない。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">225</div><div class="tip-title">スライドごとの生成関数を分離する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>関数分離</div>
+        <pre class="prompt-code">generate_slides.py の構造:
+
+<span class="hl">create_title_slide(prs, data)</span>     <span class="dim">→ 個別に修正可能</span>
+<span class="hl">create_methods_slide(prs, data)</span>   <span class="dim">→ テスト可能</span>
+<span class="hl">create_results_slide(prs, data, fig_path)</span>
+<span class="hl">create_summary_slide(prs, data)</span>
+
+<span class="dim">→ 「スライド3だけ作り直して」に対応できる</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- プレゼン図表テクニック -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="pptx-viz">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(74,222,128,0.15)">&#x1F4CA;</div>
+    <h2>プレゼン用の図表 ─ 見せる図の作り方</h2>
+    <span class="count">10 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">226</div><div class="tip-title">論文用の図とプレゼン用の図を分けて出力する</div></div>
+    <div class="tip-body">
+      <p>論文はシングルカラム300DPI、プレゼンはフルHD向けの大文字・太線。同じデータでもスタイルを変える。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>出力先を分ける</div>
+        <pre class="prompt-code">同じデータで2種類の図を出力して:
+
+1. <span class="hl">論文用:</span> papers/figures/fig1.pdf
+   - figsize=(3.33, 3), 300DPI, Arial 8pt
+   - paper.mplstyle 適用
+
+2. <span class="hl">プレゼン用:</span> presentations/figures/fig1.png
+   - figsize=(10, 6), 150DPI, Arial 18pt
+   - presentation.mplstyle 適用
+   - 背景白、線幅2.5</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">227</div><div class="tip-title">presentation.mplstyle を作っておく</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>プレゼン用スタイルシート</div>
+        <pre class="prompt-code"><span class="dim"># styles/presentation.mplstyle</span>
+font.size: 18
+axes.titlesize: 24
+axes.labelsize: 20
+xtick.labelsize: 16
+ytick.labelsize: 16
+lines.linewidth: 2.5
+figure.figsize: 10, 6
+figure.dpi: 150
+legend.fontsize: 16
+axes.spines.top: False
+axes.spines.right: False</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">228</div><div class="tip-title">スライドの背景色に合わせて図の背景を設定する</div></div>
+    <div class="tip-body">
+      <p>白背景のスライドに背景グレーの図を貼ると浮く。<code>fig.patch.set_facecolor('white')</code> と <code>savefig(transparent=False, facecolor='white')</code> を指定する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">229</div><div class="tip-title">「5秒で理解できる図」を目指す</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG: 論文をそのまま貼る</span>凡例10個、軸ラベル英語のみ、線が重なって区別不能</div>
+        <div class="compare-good"><span class="compare-label">OK: プレゼン用に簡略化</span>最重要な2群だけ表示、矢印で差を強調、日本語ラベル</div>
+      </div>
+      <p>AIへの指示: 「論文のFigure 3を、聴衆が5秒で要点を理解できるプレゼン版にリデザインして」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">230</div><div class="tip-title">矢印・注釈を追加して「何を見てほしいか」を示す</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>注釈付き図</div>
+        <pre class="prompt-code">fig1_timecourse.png のプレゼン版を作って:
+- 120秒地点に赤い矢印で「反応転換点」と注釈
+- SA群とSB群の差を強調するブラケット（{）を追加
+- 右上に p &lt; 0.001 *** を大きく表示</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">231</div><div class="tip-title">表はシンプルに、数値はハイライトで</div></div>
+    <div class="tip-body">
+      <p>スライドの表は罫線を最小限にし、重要な数値だけ色をつける。AIへ: 「p &lt; 0.05 のセルだけ赤太字にして、他はグレーの細字にして」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">232</div><div class="tip-title">Before/Afterや比較は横並びで見せる</div></div>
+    <div class="tip-body">
+      <p>条件比較は上下ではなく左右に配置。AIへ: 「処理前と処理後の電子顕微鏡画像を左右に並べて、同じスケールバーで」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">233</div><div class="tip-title">概略図・模式図もAIに下書きさせる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>模式図の生成</div>
+        <pre class="prompt-code">matplotlibで反応メカニズムの模式図を作って:
+1. 基質 → [触媒A] → 中間体 → 生成物
+2. 各段階を矢印でつなぐ
+3. 触媒Aの位置に星マーク
+4. エネルギーダイアグラムを下半分に
+
+<span class="dim">→ 完璧でなくても下書きとしてPowerPointで微調整</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">234</div><div class="tip-title">数値の桁数をプレゼン用に丸める</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">論文（正確さ優先）</span>k_obs = 0.04523 ± 0.00187 s⁻¹</div>
+        <div class="compare-good"><span class="compare-label">プレゼン（伝わりやすさ優先）</span>k_obs ≈ 0.045 s⁻¹（≒ 3倍速い）</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">235</div><div class="tip-title">図のファイル名に用途を含める</div></div>
+    <div class="tip-body">
+      <p><code>fig1_boxplot_paper.pdf</code> と <code>fig1_boxplot_pptx.png</code> のように、用途をファイル名に入れると混乱しない。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 論文構造・執筆戦略 -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="paper-structure">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(244,114,182,0.15)">&#x1F4D1;</div>
+    <h2>論文構造・執筆戦略 ─ 書き始める前の設計</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">236</div><div class="tip-title">論文設計書をMarkdownで先に作る</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>論文設計書テンプレート</div>
+        <pre class="prompt-code"><span class="hl"># 論文設計書: [タイトル案]</span>
+
+<span class="hl3">## 核心的問い</span>
+○○は△△に影響するか？
+
+<span class="hl3">## 仮説</span>
+○○により△△が促進される（根拠: ...）
+
+<span class="hl3">## 主要な結果（予定）</span>
+1. Figure 1: ...を示す
+2. Figure 2: ...を示す
+3. Table 1: ...を比較する
+
+<span class="hl3">## ストーリーライン</span>
+背景 → 問題提起 → 仮説 → 実験 → 結果 → 解釈 → 意義
+
+<span class="hl3">## ターゲットジャーナル</span>
+第1候補: J. Phys. Chem.（IF: X.X, 文字数制限: ...）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">237</div><div class="tip-title">Figure-drivenで論文を構成する</div></div>
+    <div class="tip-body">
+      <p>先にFigureとTableを全て作り、それを説明する文章を書く。AIへ: 「papers/figures/ の図一覧を見て、これらを説明するResults セクションのアウトラインを提案して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">238</div><div class="tip-title">IMRaD構造を指示に組み込む</div></div>
+    <div class="tip-body">
+      <p>copilot-instructions.md に論文構成を書いておけば、AIが各セクションの書き分けを自動で理解する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-copilot">Copilot</span>copilot-instructions.md</div>
+        <pre class="prompt-code"><span class="hl">## 論文構成（IMRaD）</span>
+- <span class="hl2">Introduction:</span> 現在形。背景→問題→目的の流れ
+- <span class="hl2">Methods:</span> 過去形・受動態。再現に必要な情報を全て含む
+- <span class="hl2">Results:</span> 過去形。データを淡々と報告。解釈は含まない
+- <span class="hl2">Discussion:</span> 現在形+過去形。結果の解釈→先行研究との比較→限界→今後</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">239</div><div class="tip-title">書く順番: Methods → Results → Discussion → Introduction → Abstract</div></div>
+    <div class="tip-body">
+      <p>実験の詳細が最も確実なMethodsから始め、最も俯瞰的なAbstractを最後に。AIに書かせる場合もこの順番が精度が高い。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">240</div><div class="tip-title">Methodsは「レシピ」のように具体的に書かせる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Methods執筆</div>
+        <pre class="prompt-code"><span class="hl">#file:data/metadata.md</span> を参照して
+Methodsの「反応速度測定」セクションを書いて。
+
+含める情報:
+- 試薬の正式名称と入手先（メーカー, 型番）
+- 測定機器名と設定パラメータ
+- 温度条件と範囲（具体的な数値）
+- レプリケート数
+- データ解析に使用したソフトウェアとバージョン
+
+<span class="hl3">他の研究者が再現できるレベルの詳細さで。</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">241</div><div class="tip-title">Resultsは「Figure/Tableの説明係」</div></div>
+    <div class="tip-body">
+      <p>Results の各段落は「Figure X shows that...」で始める。解釈や比較はDiscussionに回す。AIがResultsに考察を混ぜ始めたら指摘する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">242</div><div class="tip-title">Discussionの構造を明示的に指示する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Discussion構造</div>
+        <pre class="prompt-code">Discussionを以下の構造で書いて:
+
+<span class="hl3">段落1:</span> 主要な発見の要約（2-3文）
+<span class="hl3">段落2:</span> 先行研究との比較（一致点）
+<span class="hl3">段落3:</span> 先行研究との相違点とその理由
+<span class="hl3">段落4:</span> メカニズムの考察
+<span class="hl3">段落5:</span> 応用可能性
+<span class="hl3">段落6:</span> 本研究の限界
+<span class="hl3">段落7:</span> 今後の展望</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">243</div><div class="tip-title">Introduction はファネル構造で書かせる</div></div>
+    <div class="tip-body">
+      <p>広い文脈 → 具体的な問題 → ギャップ → 本研究の目的。AIへ: 「Introduction をファネル構造で書いて。各段落の最初の文を示すので、それを展開して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">244</div><div class="tip-title">パラグラフのトピックセンテンスを先に並べる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>トピックセンテンス先行法</div>
+        <pre class="prompt-code"><span class="hl3">Step 1:</span> 「Discussionの各段落のトピックセンテンス（最初の1文）
+         だけを7つ並べて提案して」
+
+<span class="dim">→ 論理の流れを確認・修正</span>
+
+<span class="hl3">Step 2:</span> 「この7文を各段落に展開して。
+         各段落は3-5文で。」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">245</div><div class="tip-title">文字数・語数制限を最初に伝える</div></div>
+    <div class="tip-body">
+      <p>ジャーナルの制限を知らないAIは長く書きすぎる。「Abstract: 250 words以内」「全体: 5000 words以内」のように上限を指定する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">246</div><div class="tip-title">Supplementary Materials を計画的に使う</div></div>
+    <div class="tip-body">
+      <p>本文に入りきらない図表、詳細な実験条件、追加解析はSupplementary に回す。AIへ: 「Figure S1-S5の構成を提案して。本文のどの部分から参照するかも示して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">247</div><div class="tip-title">ジャーナルの過去論文のスタイルを参考にさせる</div></div>
+    <div class="tip-body">
+      <p>「J. Phys. Chem. のMethods は受動態で、"was performed" のような表現を使う」のように、ターゲットジャーナルの文体特徴をcopilot-instructions.md に書く。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 論文の英語品質 -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="paper-english">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(167,139,250,0.15)">&#x1F4DD;</div>
+    <h2>論文の英語品質 ─ ネイティブレベルに仕上げる</h2>
+    <span class="count">13 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">248</div><div class="tip-title">「日本語で書いてから英訳」vs「最初から英語」</div></div>
+    <div class="tip-body">
+      <p>AIを使うなら「最初から英語」の方が品質が高い。翻訳を挟むと不自然な構文が残りやすい。日本語で構成だけ決め、英文はAIに直接書かせる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">249</div><div class="tip-title">時制のルールを明示する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>copilot-instructions.md に書く</div>
+        <pre class="prompt-code"><span class="hl">## 論文の時制ルール</span>
+- <span class="hl2">Introduction:</span> 一般的事実 → 現在形 / 先行研究の個別結果 → 過去形
+- <span class="hl2">Methods:</span> 全て過去形
+- <span class="hl2">Results:</span> 自分のデータ → 過去形 / 図表への言及 → 現在形
+- <span class="hl2">Discussion:</span> 自分の結果 → 過去形 / 一般化・解釈 → 現在形</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">250</div><div class="tip-title">「観点を限定した校正」を複数回行う</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>段階的校正の具体指示</div>
+        <pre class="prompt-code"><span class="hl3">Pass 1: 文法</span>
+「文法エラーのみチェック。各修正に原文→修正→理由を添えて」
+
+<span class="hl3">Pass 2: 時制</span>
+「セクションごとの時制ルールに従っているかチェック」
+
+<span class="hl3">Pass 3: 冗長表現</span>
+「不要な語句を削除して簡潔にして。 "It is important to note that" → 削除」
+
+<span class="hl3">Pass 4: ヘッジング</span>
+「弱い表現（may, might, could, possibly）が適切に使われているか確認」
+
+<span class="hl3">Pass 5: 一貫性</span>
+「用語・略語・数値報告形式が全体で統一されているか」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">251</div><div class="tip-title">受動態と能動態の使い分けを指示する</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">過剰な受動態</span>"It was found that the reaction was catalyzed by..."</div>
+        <div class="compare-good"><span class="compare-label">適切なミックス</span>"We found that catalyst A accelerated the reaction..." or "The reaction rate increased..."</div>
+      </div>
+      <p>最近のジャーナルは "We" の使用を推奨する傾向。ターゲットジャーナルの方針を確認してAIに伝える。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">252</div><div class="tip-title">冗長な学術表現を削除リストにする</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>削除すべき表現リスト</div>
+        <pre class="prompt-code"><span class="hl">## 冗長表現の削除ルール</span>（copilot-instructions.md に追記）
+- "It is important to note that" → 削除
+- "In order to" → "To"
+- "Due to the fact that" → "Because"
+- "A large number of" → "Many"
+- "In the case of" → "For"
+- "Has the ability to" → "Can"
+- "At the present time" → "Currently" or "Now"
+- "It is worth mentioning that" → 削除</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">253</div><div class="tip-title">数値報告の形式を統一する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>数値形式ルール</div>
+        <pre class="prompt-code"><span class="hl">## 数値報告形式</span>
+- 統計値: F(1, 28) = 4.52, p = .037, d = 0.82
+- 濃度: mM単位（0.1 mM, 10 mM）
+- 温度: °C（80 °C, not 80°C or 80C）
+- 有効数字: 3桁で統一
+- 不等号p値: p &lt; .001（ゼロ省略）
+- 信頼区間: 95% CI [0.45, 0.89]</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">254</div><div class="tip-title">「この文を3通りに書き換えて」で最良の表現を選ぶ</div></div>
+    <div class="tip-body">
+      <p>1つの文の表現に悩んだら、AIに複数案を出させて選ぶ。自分では思いつかない表現が見つかることが多い。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">255</div><div class="tip-title">つなぎ語（Transition words）の適切な使用を確認させる</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「段落間と文間のつなぎ語が自然か確認して。過剰な "However" "Moreover" "Furthermore" を減らして、論理的接続を文構造で示して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">256</div><div class="tip-title">略語リストを自動生成させる</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「papers/draft.md 全体をスキャンして、使用されている略語の一覧を作って。初出時にフルスペルが定義されているか確認して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">257</div><div class="tip-title">Figure captionは独立で理解できるように書かせる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>キャプション執筆</div>
+        <pre class="prompt-code">Figure 1 のキャプションを書いて:
+- 本文を読まなくても図が理解できるように
+- 実験条件の要約を含む
+- 略語はキャプション内でも定義する
+- エラーバーの定義（SD or SEM, n=?）を明記
+- 統計的有意差のマークの説明（*** p &lt; 0.001）</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">258</div><div class="tip-title">ヘッジング（曖昧表現）の強度を調整させる</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">弱すぎ</span>"This might possibly suggest that there could be..."</div>
+        <div class="compare-good"><span class="compare-label">適切</span>"These results suggest that..." or "The data indicate..."</div>
+      </div>
+      <p>AIへ: 「主張の強さをデータの確実性に合わせて。p &lt; 0.001 なら "demonstrate"、p &lt; 0.05 なら "suggest"」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">259</div><div class="tip-title">パラレリズム（並列構造）をチェックさせる</div></div>
+    <div class="tip-body">
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">NG</span>"We measured the rate, determined activation energy, and the selectivity was also analyzed."</div>
+        <div class="compare-good"><span class="compare-label">OK</span>"We measured the rate, determined the activation energy, and analyzed the selectivity."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">260</div><div class="tip-title">カバーレター もAIに下書きさせる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>カバーレター</div>
+        <pre class="prompt-code">J. Phys. Chem. のEditor宛のカバーレターを書いて:
+- 論文のタイトルと著者
+- 研究の新規性を2-3文で
+- なぜこのジャーナルが適切か
+- 利益相反がないこと
+- 推薦レビュアー3名の提案
+
+<span class="hl3">過度にへりくだらず、簡潔かつプロフェッショナルに。</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 論文×コード連携 -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="paper-code">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(34,211,238,0.15)">&#x1F517;</div>
+    <h2>論文×コード連携 ─ データから原稿への自動パイプライン</h2>
+    <span class="count">12 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">261</div><div class="tip-title">統計結果をMarkdownに自動挿入する変数システム</div></div>
+    <div class="tip-body">
+      <p>draft.md に直接数値を書くと、再解析のたびに手動で更新が必要。変数として埋め込み、ビルド時に置換する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>変数埋め込み方式</div>
+        <pre class="prompt-code"><span class="dim"># papers/draft.md に変数として記述:</span>
+The reaction rate was {{k_obs_SA}} s⁻¹ for SA group,
+which was significantly higher than {{k_obs_SB}} s⁻¹
+for SB group ({{stats_ttest_p}}).
+
+<span class="dim"># results/stats_values.json から自動置換:</span>
+{
+  "k_obs_SA": "0.0452 ± 0.0019",
+  "k_obs_SB": "0.0151 ± 0.0008",
+  "stats_ttest_p": "t(8) = 14.2, p &lt; 0.001, d = 4.73"
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">262</div><div class="tip-title">stats_values.json を解析スクリプトから自動出力する</div></div>
+    <div class="tip-body">
+      <p>解析スクリプトの最後に <code>json.dump(results, open('results/stats_values.json', 'w'))</code> を入れるだけ。データ更新→再解析→論文の数値が自動で最新に。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">263</div><div class="tip-title">make paper で原稿全体を再ビルドする</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>Makefile</div>
+        <pre class="prompt-code"><span class="hl">paper:</span> stats figures
+	python scripts/fill_template.py \
+		--template papers/draft.md \
+		--values results/stats_values.json \
+		--output papers/manuscript.md
+	pandoc papers/manuscript.md -o papers/manuscript.pdf \
+		--template=papers/template.tex \
+		--bibliography=papers/references.bib \
+		--csl=papers/acs.csl</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">264</div><div class="tip-title">Table を CSV → LaTeX/Markdown 自動変換する</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「results/tables/comparison.csv をLaTeX形式のテーブルに変換して。booktabs スタイル、キャプション付きで」。手動で表を整形する時間がゼロになる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">265</div><div class="tip-title">参考文献は .bib ファイルで管理してAIには形式変換だけ任せる</div></div>
+    <div class="tip-body">
+      <p>Zotero/Mendeley からエクスポートした .bib ファイルを使い、AIには BibTeX の整形やCSLスタイルの変換だけ依頼する。内容の生成は絶対にさせない。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">266</div><div class="tip-title">Figure の参照番号を自動管理する</div></div>
+    <div class="tip-body">
+      <p>Markdown + pandoc なら <code>@fig:label</code> で自動番号付け。AIに「Figure番号を手動で書かないで、クロスリファレンスを使って」と指示する。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">267</div><div class="tip-title">Supplementary Figure/Table も同じパイプラインで生成する</div></div>
+    <div class="tip-body">
+      <p>Supplementary だけ手動で管理すると更新漏れが起きる。<code>make supplement</code> で Supplementary PDF も自動ビルドする。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">268</div><div class="tip-title">原稿のdiff管理にGitを活用する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>原稿のバージョン管理</div>
+        <pre class="prompt-code"><span class="dim"># 修正前後の差分を確認</span>
+git diff papers/draft.md
+
+<span class="dim"># 特定のバージョンとの比較</span>
+git diff v1.0..HEAD -- papers/draft.md
+
+<span class="dim"># AIに差分を説明させる</span>
+「前回のコミットからの papers/draft.md の変更点を要約して」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">269</div><div class="tip-title">査読対応の修正をトラッキングする</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「査読者コメント #3 への対応として papers/draft.md の Discussion 段落4を修正して。変更箇所は <!-- REVISION: R1-3 --> でマークして」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">270</div><div class="tip-title">Response to Reviewers をAIと共同作成する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>査読対応</div>
+        <pre class="prompt-code">以下の査読コメントに対するResponse letterを書いて:
+
+<span class="hl3">Reviewer #1, Comment 3:</span>
+"The authors should discuss the effect of pH on the
+catalytic activity."
+
+回答に含めること:
+- 感謝の一文
+- 追加実験の結果（pHの影響を調べた）
+- 原稿のどこを修正したか（ページ、行番号）
+- 修正文のdiffを添付</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">271</div><div class="tip-title">Word count チェックを自動化する</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「papers/draft.md のセクション別の語数を集計して。ジャーナルの上限5000語に対してどのセクションが長すぎるか指摘して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">272</div><div class="tip-title">投稿前チェックリストをAIに実行させる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>投稿前チェック</div>
+        <pre class="prompt-code">papers/draft.md を以下の観点でチェックして:
+
+□ 全Figure/Tableが本文中で参照されているか
+□ 略語が初出時に定義されているか
+□ 参考文献が本文中で全て引用されているか
+□ 数値の有効桁数が統一されているか
+□ Author contributions セクションがあるか
+□ Conflict of interest の宣言があるか
+□ Data availability statement があるか
+□ 語数が制限内か</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- プレゼンの質疑対策 -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="pptx-qa">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(251,191,36,0.15)">&#x2753;</div>
+    <h2>プレゼンの質疑対策 ─ AIで想定問答を作る</h2>
+    <span class="count">8 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">273</div><div class="tip-title">想定質問リストをAIに生成させる</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>想定質問の生成</div>
+        <pre class="prompt-code">presentations/progress.pptx の内容を踏まえて、
+聴衆から出そうな質問を10個予測して。
+
+聴衆の構成:
+- 直属の上司（専門知識あり、成果に厳しい）
+- 他チームの研究者（隣接分野）
+- マネージャー（予算・スケジュール重視）
+
+各質問に対する想定回答（3-5文）も書いて。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">274</div><div class="tip-title">「意地悪な質問」を敢えて生成させる</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「この研究の弱点を突く批判的な質問を5つ考えて。統計的な問題、実験デザインの限界、解釈の飛躍など」。事前に準備しておけば動揺しない。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">275</div><div class="tip-title">バックアップスライドに「よくある質問」の回答を仕込む</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「想定質問Top 5に対応するバックアップスライドを作って。各スライドにデータや図表を含めて」。質問されたらすぐ該当スライドに飛べる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">276</div><div class="tip-title">「なぜその手法を選んだか」の回答を準備する</div></div>
+    <div class="tip-body">
+      <p>研究発表で最頻出の質問。AIへ: 「本研究でWelch t検定を選んだ理由、Mann-Whitney Uではない理由、一元配置ANOVAではない理由をそれぞれ3文で」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">277</div><div class="tip-title">プレゼンのリハーサルをAIとやる</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「私がスライドごとに説明するので、聴衆の立場で質問やコメントをして。厳しめに」。一人で練習するより効果的。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">278</div><div class="tip-title">「この結果の限界は？」への回答テンプレート</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>限界の誠実な回答</div>
+        <pre class="prompt-code">「この研究の限界」を以下の3層で整理して:
+
+1. <span class="hl3">技術的限界:</span> 測定精度、サンプル数、条件範囲
+2. <span class="hl3">デザイン限界:</span> 対照群の設計、交絡因子
+3. <span class="hl3">一般化の限界:</span> 他の条件への適用可能性
+
+各限界に対して「今後どう対処するか」もセットで。</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">279</div><div class="tip-title">学会発表のタイマー付きリハーサルスクリプト</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「各スライドの話す内容を書いて。スライドごとに秒数を割り当てて、合計が12分になるように調整して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">280</div><div class="tip-title">質疑応答の「型」を覚える</div></div>
+    <div class="tip-body">
+      <p>AIに以下の回答パターンを使って想定回答を作らせる: (1) 質問を言い換えて確認 → (2) 結論を先に → (3) 根拠を1-2文 → (4) 「追加データはバックアップにあります」</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- 論文 × プレゼン共通 -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="common-doc">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(74,222,128,0.15)">&#x1F504;</div>
+    <h2>論文×プレゼン共通 ─ 一つのデータから両方作る</h2>
+    <span class="count">10 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">281</div><div class="tip-title">「Single Source of Truth」: データは1箇所、出力は複数</div></div>
+    <div class="tip-body">
+      <p>同じ実験データから論文の図、プレゼンの図、報告書の表を個別に作ると食い違いが生まれる。解析結果は1箇所（results/）に保存し、そこから各用途に変換する。</p>
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>データフロー</div>
+        <pre class="prompt-code">data/raw/  →  scripts/analyze.py  →  results/
+                                         ├── figures/fig1_paper.pdf
+                                         ├── figures/fig1_pptx.png
+                                         ├── tables/comparison.csv
+                                         └── stats_values.json
+                                              ├── → papers/draft.md
+                                              └── → presentations/slides.pptx</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">282</div><div class="tip-title">config.py でプロジェクト定数を一元管理する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>config.py</div>
+        <pre class="prompt-code"><span class="dim"># config.py — 全スクリプトから参照</span>
+RANDOM_SEED = 42
+ALPHA = 0.05
+GROUP_COLORS = {"SA": "#2563EB", "SB": "#DC2626"}
+GROUP_LABELS = {"SA": "Catalyst A", "SB": "Control"}
+
+<span class="dim"># 論文用</span>
+PAPER_FIG_DPI = 300
+PAPER_FIG_WIDTH = 3.33  <span class="dim"># inches (single column)</span>
+
+<span class="dim"># プレゼン用</span>
+PPTX_FIG_DPI = 150
+PPTX_FIG_WIDTH = 10</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">283</div><div class="tip-title">2つのmplstyleファイルで図のスタイルを切り替える</div></div>
+    <div class="tip-body">
+      <p><code>plt.style.use('styles/paper.mplstyle')</code> と <code>plt.style.use('styles/pptx.mplstyle')</code> を切り替えるだけで、同じプロットコードから論文用・プレゼン用を出力。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">284</div><div class="tip-title">共通のプロット関数を作って再利用する</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>再利用可能なプロット関数</div>
+        <pre class="prompt-code"><span class="dim"># src/visualization.py</span>
+def plot_comparison(data, style="paper", save_path=None):
+    """論文/プレゼンどちらにも使える比較プロット"""
+    plt.style.use(f"styles/{style}.mplstyle")
+    fig, ax = plt.subplots()
+    <span class="dim">... プロットコード ...</span>
+    if save_path:
+        fig.savefig(save_path, bbox_inches='tight')
+
+<span class="dim"># 使用例</span>
+plot_comparison(df, style="paper", save_path="papers/figures/fig1.pdf")
+plot_comparison(df, style="pptx", save_path="presentations/figures/fig1.png")</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">285</div><div class="tip-title">用語の表記揺れを glossary.md で防ぐ</div></div>
+    <div class="tip-body">
+      <p>プレゼンで「反応速度定数」、論文で「rate constant」と書いて対応がわからなくなることを防ぐ。日英対訳リストを作ってAIに参照させる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">286</div><div class="tip-title">プレゼン後のフィードバックを論文に反映する</div></div>
+    <div class="tip-body">
+      <p>AIへ: 「プレゼンで受けた以下の質問・コメントを踏まえて、papers/draft.md の Discussion に追記すべき点を提案して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">287</div><div class="tip-title">Graphical Abstract をAIに下書きさせる</div></div>
+    <div class="tip-body">
+      <p>多くのジャーナルがGraphical Abstractを要求する。AIに matplotlib で模式図を描かせ、それをベースにパワーポイントで仕上げる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">288</div><div class="tip-title">プレゼンの「まとめ」スライドと論文の「Conclusion」を対応させる</div></div>
+    <div name="tip-body" class="tip-body">
+      <p>AIへ: 「papers/draft.md の Conclusion セクションに基づいて、プレゼンのまとめスライドの箇条書き5点を作って。1点1行で。」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">289</div><div class="tip-title">ポスター発表もコードで生成する</div></div>
+    <div class="tip-body">
+      <p>学会ポスターもpython-pptxやLaTeX（beamerposter）で生成可能。AIへ: 「A0サイズのポスターを3カラム構成で生成して。figures/ の図を配置して」</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">290</div><div class="tip-title">make all で論文・プレゼン・ポスターを一括ビルド</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>究極のMakefile</div>
+        <pre class="prompt-code"><span class="hl">all:</span> data stats figures paper pptx poster
+
+<span class="hl">data:</span>     python scripts/preprocess.py
+<span class="hl">stats:</span>    python scripts/run_stats.py
+<span class="hl">figures:</span>  python scripts/generate_figures.py
+<span class="hl">paper:</span>    python scripts/fill_template.py && pandoc ...
+<span class="hl">pptx:</span>     python scripts/generate_slides.py
+<span class="hl">poster:</span>   python scripts/generate_poster.py
+
+<span class="dim">→ データ更新後 make all だけで全成果物が最新に</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- ドキュメントのデザインパターン -->
+<!-- ═══════════════════════════════════════ -->
+<div class="section" id="doc-patterns">
+  <div class="section-header">
+    <div class="section-icon" style="background:rgba(248,113,113,0.15)">&#x1F4CB;</div>
+    <h2>ドキュメントデザインパターン ─ AI生成文書の品質を上げる</h2>
+    <span class="count">10 tips</span>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">291</div><div class="tip-title">「校正チェーンパターン」: 4段階の品質チェック</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>4段階校正チェーン</div>
+        <pre class="prompt-code"><span class="hl3">Stage 1: 構造</span>
+「各段落のトピックセンテンスだけ抜き出して、
+ 論理の流れに飛躍がないか確認して」
+
+<span class="hl3">Stage 2: 内容</span>
+「データと主張が一致しているか。
+ stats_values.json と照合して数値を検証して」
+
+<span class="hl3">Stage 3: 表現</span>
+「冗長な表現を削除。パラレリズムを修正。
+ 受動態/能動態の使い分けを確認」
+
+<span class="hl3">Stage 4: 形式</span>
+「引用番号、Figure番号、略語の初出定義、
+ 数値報告形式を最終チェック」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">292</div><div class="tip-title">「セクション分離パターン」: 各セクションを個別ファイルで管理</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>ファイル分離</div>
+        <pre class="prompt-code">papers/
+├── sections/
+│   ├── 01_introduction.md
+│   ├── 02_methods.md
+│   ├── 03_results.md
+│   ├── 04_discussion.md
+│   └── 05_conclusion.md
+├── build.py   <span class="dim">→ 結合してmanuscript.mdを生成</span>
+└── manuscript.md
+
+<span class="dim">メリット: AIに「Methods だけ修正して」と依頼しやすい
+他のセクションに意図しない変更が入らない</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">293</div><div class="tip-title">「テンプレート継承パターン」: ベーステンプレを使い回す</div></div>
+    <div class="tip-body">
+      <p>研究室で共通の論文テンプレートを作り、プロジェクトごとにカスタマイズする。AIへの指示も標準化されて、メンバー間の品質のばらつきが減る。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">294</div><div class="tip-title">「ペルソナ指定パターン」: AIの役割を明確にする</div></div>
+    <div class="tip-body">
+      <div class="prompt-block">
+        <div class="prompt-label"><span class="tool-tag tag-both">共通</span>役割の切り替え</div>
+        <pre class="prompt-code"><span class="hl3">校正者モード:</span>
+「学術英語の校正者として、文法・表現のみ修正して。
+ 内容には一切手を加えないで」
+
+<span class="hl3">批判的読者モード:</span>
+「査読者として、論理の飛躍、根拠不足、
+ 代替解釈の見落としを指摘して」
+
+<span class="hl3">聴衆モード:</span>
+「化学の非専門家として、わかりにくい箇所を
+ 質問形式でリストアップして」</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">295</div><div class="tip-title">「差分確認パターン」: 修正前後を並べて確認する</div></div>
+    <div class="tip-body">
+      <p>AIに文章を修正させたら、必ず「修正箇所ごとに原文→修正案→理由を表形式で出して」と指示する。何が変わったか把握できないまま採用するのは危険。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">296</div><div class="tip-title">「段階的詳細化パターン」: 要約→骨格→本文</div></div>
+    <div class="tip-body">
+      <p>まず3行の要約でストーリーを確認 → 箇条書きで骨格を確認 → 散文に展開。各段階で人間が方向性を修正できるので、大きな手戻りが起きない。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">297</div><div class="tip-title">「マルチモデル検証パターン」: 別のAIにレビューさせる</div></div>
+    <div class="tip-body">
+      <p>Copilot（GPT-4o）で書いた論文をClaude Codeにレビューさせる、またはその逆。モデルの癖やバイアスを相互に検出できる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">298</div><div class="tip-title">「チェックリスト駆動パターン」: 完了条件を先に定義</div></div>
+    <div class="tip-body">
+      <p>論文の各セクションに「完了チェックリスト」を用意しておく。AIに「このチェックリストの全項目を確認して」と依頼するだけで品質保証になる。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">299</div><div class="tip-title">社内報告書もプレゼンも「再現可能」にする</div></div>
+    <div class="tip-body">
+      <p>3ヶ月後に「あのスライドのデータを更新して」と言われたとき、スクリプトがあれば一瞬。手動で作ったスライドは作り直し。初期コストは高くても自動化する価値がある。</p>
+    </div>
+  </div>
+
+  <div class="tip">
+    <div class="tip-header"><div class="tip-num">300</div><div class="tip-title">「完璧を目指すな、まず出せ、AIと一緒に磨け」</div></div>
+    <div class="tip-body">
+      <p>最初から完璧な論文やプレゼンを作ろうとしない。AIに粗い下書きを高速で出させ、人間がレビューし、AIに修正させる。このサイクルを3-5回回す方が、1回で完璧を目指すより品質が高い。</p>
+      <div class="compare">
+        <div class="compare-bad"><span class="compare-label">非効率</span>1週間かけて完璧な原稿を書こうとする → 途中で方向転換が必要になり全部やり直し</div>
+        <div class="compare-good"><span class="compare-label">効率的</span>AIで2時間で粗い下書き → レビュー → 修正指示 → 再レビュー → 2日で投稿品質に到達</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 </div><!-- /container -->
 <footer>
-  <p>研究開発 × AIエージェント実践Tips集 200選 | 2026年3月</p>
-  <p style="margin-top:0.5rem">各tipの効果はプロジェクトの状況により異なります。段階的に試してください。</p>
+  <p>研究開発 × AIエージェント実践Tips集 300選 | 2026年3月</p>
+  <p style="margin-top:0.5rem">プレゼン設計、自動生成、図表テクニック、論文構造、英語品質、コード連携、質疑対策、デザインパターンを網羅。</p>
+  <p style="margin-top:0.3rem">各tipの効果はプロジェクトの状況により異なります。段階的に試してください。</p>
 </footer>
 </body>
 </html>
