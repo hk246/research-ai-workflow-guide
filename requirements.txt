@@ -1,0 +1,20 @@
+# データ処理
+pandas>=2.0
+numpy>=1.24
+
+# 統計
+scipy>=1.12
+statsmodels>=0.14
+
+# 可視化
+matplotlib>=3.8
+seaborn>=0.13
+
+# プレゼン生成
+python-pptx>=0.6.21
+
+# テスト
+pytest>=7.0
+
+# 論文ビルド（pandocは別途インストール）
+# pip install pandoc-fignos  # 図の自動番号付け

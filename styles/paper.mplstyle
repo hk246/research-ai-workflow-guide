@@ -1,0 +1,39 @@
+# matplotlib スタイルシート（論文用）
+# 使い方: plt.style.use('styles/paper.mplstyle')
+
+# フォント
+font.family: Arial
+font.size: 10
+
+# 軸
+axes.labelsize: 12
+axes.titlesize: 14
+axes.linewidth: 0.8
+axes.spines.top: False
+axes.spines.right: False
+
+# 目盛り
+xtick.labelsize: 10
+ytick.labelsize: 10
+xtick.major.width: 0.8
+ytick.major.width: 0.8
+
+# 凡例
+legend.fontsize: 10
+legend.frameon: False
+
+# 線
+lines.linewidth: 1.5
+lines.markersize: 6
+
+# 図のサイズ（シングルカラム: 3.5in, ダブルカラム: 7in）
+figure.figsize: 7, 5
+figure.dpi: 300
+
+# 保存
+savefig.dpi: 300
+savefig.bbox: tight
+savefig.pad_inches: 0.1
+
+# カラーサイクル（色覚に配慮）
+axes.prop_cycle: cycler('color', ['2563EB', 'EF4444', '10B981', 'F59E0B', '8B5CF6', '06B6D4'])

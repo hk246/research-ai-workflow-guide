@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# データ（大きなファイルはgit管理しない）
+data/raw/*.csv
+data/interim/
+data/processed/
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# 生成物
+results/figures/*.png
+results/figures/*.pdf
+results/tables/*.csv
+models/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 論文ビルド生成物
+papers/*.pdf
+papers/*.aux
+papers/*.log

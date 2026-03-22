@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>研究開発ワークフローにおけるGitHub Copilotの最適活用に関する調査報告</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #1a1f3e;
+    --navy-light: #2a3158;
+    --blue: #3b6df0;
+    --blue-light: #5b8af5;
+    --ice: #e8edfb;
+    --bg: #fdfdfe;
+    --text: #1e2234;
+    --text-secondary: #555d76;
+    --border: #d4dae8;
+    --code-bg: #f4f6fb;
+    --accent-green: #0d9668;
+    --accent-red: #dc2626;
+    --accent-amber: #d97706;
+    --sidebar-w: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Serif JP', 'Georgia', serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.85;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar TOC ── */
+  nav.toc {
+    position: fixed; top: 0; left: 0;
+    width: var(--sidebar-w); height: 100vh;
+    overflow-y: auto;
+    background: var(--navy); color: #c5cce0;
+    padding: 2rem 0; z-index: 100;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.78rem; line-height: 1.6;
+  }
+  nav.toc .toc-title {
+    font-size: 0.7rem; text-transform: uppercase;
+    letter-spacing: 0.12em; color: #7b8ab5;
+    padding: 0 1.2rem; margin-bottom: 0.8rem;
+  }
+  nav.toc ol { list-style: none; padding: 0 1rem; }
+  nav.toc ol li { margin-bottom: 2px; }
+  nav.toc a {
+    color: #aab2d0; text-decoration: none;
+    display: block; padding: 0.3rem 0.5rem;
+    border-radius: 4px; transition: all 0.15s;
+  }
+  nav.toc a:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  nav.toc .sub { padding-left: 1rem; font-size: 0.72rem; }
+
+  /* ── Main ── */
+  main {
+    margin-left: var(--sidebar-w);
+    max-width: 820px;
+    padding: 3rem 3.5rem 6rem;
+    width: 100%;
+  }
+
+  /* ── Header ── */
+  header.paper-header {
+    margin-bottom: 2.5rem; padding-bottom: 2rem;
+    border-bottom: 2px solid var(--navy);
+  }
+  header.paper-header h1 {
+    font-size: 1.65rem; font-weight: 700;
+    line-height: 1.5; margin-bottom: 0.4rem; color: var(--navy);
+  }
+  header.paper-header .subtitle {
+    font-size: 0.95rem; font-style: italic;
+    color: var(--text-secondary); margin-bottom: 1.5rem;
+  }
+  header.paper-header .meta {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.82rem; color: var(--text-secondary); line-height: 1.8;
+  }
+  header.paper-header .meta strong { color: var(--text); }
+
+  /* ── Abstract ── */
+  .abstract {
+    background: var(--ice); border-left: 4px solid var(--blue);
+    padding: 1.4rem 1.6rem; margin-bottom: 2.5rem;
+    border-radius: 0 6px 6px 0;
+  }
+  .abstract h2 {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.9rem; color: var(--blue);
+    margin-bottom: 0.6rem; letter-spacing: 0.04em;
+  }
+  .abstract p { font-size: 0.9rem; line-height: 1.8; }
+  .keywords {
+    margin-top: 0.8rem; font-size: 0.82rem;
+    color: var(--text-secondary); font-family: 'Noto Sans JP', sans-serif;
+  }
+  .keywords strong { color: var(--text); }
+
+  /* ── Headings ── */
+  h2.section-title {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.3rem; color: var(--navy);
+    margin: 3rem 0 1rem; padding-bottom: 0.4rem;
+    border-bottom: 1.5px solid var(--border); font-weight: 700;
+  }
+  h3 {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 1.05rem; color: var(--navy-light);
+    margin: 2rem 0 0.7rem; font-weight: 700;
+  }
+  h4 {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.95rem; color: var(--text);
+    margin: 1.5rem 0 0.5rem; font-weight: 700;
+  }
+
+  p { margin-bottom: 0.9rem; font-size: 0.95rem; text-align: justify; }
+  ul, ol { margin: 0.5rem 0 1rem 1.5rem; font-size: 0.93rem; }
+  li { margin-bottom: 0.35rem; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.82rem; line-height: 1.6;
+  }
+  thead th {
+    background: var(--navy); color: #fff;
+    padding: 0.55rem 0.7rem; text-align: left;
+    font-weight: 500; white-space: nowrap;
+  }
+  tbody td {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  tbody tr:nth-child(even) { background: #f8f9fc; }
+  tbody tr:hover { background: var(--ice); }
+
+  /* ── Code ── */
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1rem 1.2rem;
+    overflow-x: auto; margin: 0.8rem 0 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem; line-height: 1.65; color: #2d3250;
+  }
+  pre.dark {
+    background: var(--navy); border-color: var(--navy-light); color: #c5cce0;
+  }
+  pre.dark .hl-comment { color: #6b7aa0; }
+  pre.dark .hl-accent  { color: #7db5f9; }
+  pre.dark .hl-string  { color: #8bd49c; }
+  code {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+    background: var(--code-bg); padding: 0.12em 0.35em;
+    border-radius: 3px; color: #4a4f6e;
+  }
+
+  /* ── Callout ── */
+  .callout {
+    padding: 1rem 1.3rem; margin: 1rem 0 1.5rem;
+    border-radius: 6px; font-size: 0.9rem;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+  .callout-blue  { background: #eef3fe; border-left: 4px solid var(--blue); }
+  .callout-green { background: #ecfdf5; border-left: 4px solid var(--accent-green); }
+  .callout-amber { background: #fffbeb; border-left: 4px solid var(--accent-amber); }
+  .callout-red   { background: #fef2f2; border-left: 4px solid var(--accent-red); }
+  .callout strong { display: block; margin-bottom: 0.3rem; }
+
+  /* ── Workflow ── */
+  .workflow-diagram {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.3rem; margin: 1.5rem 0; flex-wrap: wrap;
+  }
+  .wf-phase {
+    background: var(--navy); color: #fff;
+    padding: 0.9rem 1rem; border-radius: 8px;
+    text-align: center; min-width: 130px;
+    font-family: 'Noto Sans JP', sans-serif; font-size: 0.82rem;
+  }
+  .wf-phase .num {
+    display: inline-block; background: var(--blue);
+    width: 1.5rem; height: 1.5rem; border-radius: 50%;
+    line-height: 1.5rem; text-align: center;
+    font-size: 0.75rem; font-weight: 700; margin-bottom: 0.4rem;
+  }
+  .wf-phase .label { display: block; font-weight: 500; margin-top: 0.2rem; }
+  .wf-arrow { color: var(--blue); font-size: 1.3rem; font-weight: 700; }
+
+  /* ── Phase cards ── */
+  .phase-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin: 1rem 0 1.5rem;
+  }
+  .phase-card {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 1rem 1.2rem; background: #fff;
+  }
+  .phase-card h4 { margin: 0 0 0.4rem; font-size: 0.88rem; color: var(--blue); }
+  .phase-card p, .phase-card ul { font-size: 0.84rem; margin: 0; }
+  .phase-card ul { margin-top: 0.3rem; padding-left: 1.2rem; }
+
+  /* ── Stats ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem; margin: 1.5rem 0;
+  }
+  .stat-card {
+    text-align: center; padding: 1.2rem 0.8rem;
+    border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  }
+  .stat-card .val {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 2rem; font-weight: 700; color: var(--blue); display: block;
+  }
+  .stat-card .desc {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.3rem;
+  }
+
+  .r-ex  { color: var(--blue); font-weight: 700; }
+  .r-ok  { color: var(--accent-green); }
+  .r-lim { color: var(--accent-amber); }
+  .r-no  { color: var(--accent-red); }
+
+  /* ── Refs ── */
+  .ref-list {
+    font-size: 0.82rem; line-height: 1.7;
+    font-family: 'Noto Sans JP', sans-serif; counter-reset: ref;
+  }
+  .ref-list p {
+    text-align: left; margin-bottom: 0.5rem;
+    padding-left: 2rem; text-indent: -2rem;
+  }
+  .ref-list a { color: var(--blue); word-break: break-all; }
+
+  /* ── Checklist ── */
+  .checklist { list-style: none; margin-left: 0; padding-left: 0; }
+  .checklist li {
+    padding: 0.3rem 0 0.3rem 1.8rem; position: relative;
+    font-family: 'Noto Sans JP', sans-serif; font-size: 0.88rem;
+  }
+  .checklist li::before {
+    content: '\2610'; position: absolute; left: 0;
+    font-size: 1.1rem; color: var(--blue);
+  }
+
+  /* ── Comparison highlight ── */
+  .tool-badge {
+    display: inline-block; padding: 0.15em 0.5em;
+    border-radius: 4px; font-size: 0.75rem;
+    font-family: 'Noto Sans JP', sans-serif; font-weight: 500;
+  }
+  .badge-copilot { background: #1f2937; color: #fff; }
+  .badge-claude  { background: #d4a574; color: #1a1a1a; }
+  .badge-cursor  { background: #8b5cf6; color: #fff; }
+
+  footer {
+    margin-top: 3rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem; color: var(--text-secondary);
+    font-style: italic; font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  @media print {
+    nav.toc { display: none; }
+    main { margin-left: 0; max-width: 100%; padding: 1.5cm; }
+    .wf-phase, thead th { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  }
+  @media (max-width: 900px) {
+    nav.toc { display: none; }
+    main { margin-left: 0; padding: 1.5rem; }
+    .phase-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ Sidebar TOC ============ -->
+<nav class="toc">
+  <div class="toc-title">目次 ─ Contents</div>
+  <ol>
+    <li><a href="#sec1">1. はじめに</a></li>
+    <li><a href="#sec2">2. 背景：AIエージェントの現状</a></li>
+    <li class="sub"><a href="#sec2-1">2.1 活用実態</a></li>
+    <li class="sub"><a href="#sec2-2">2.2 生産性への影響</a></li>
+    <li class="sub"><a href="#sec2-3">2.3 GitHub Copilotの機能</a></li>
+    <li><a href="#sec3">3. ツール比較</a></li>
+    <li><a href="#sec4">4. フォルダ構造の設計</a></li>
+    <li class="sub"><a href="#sec4-1">4.1 設計原則</a></li>
+    <li class="sub"><a href="#sec4-2">4.2 推奨構造</a></li>
+    <li class="sub"><a href="#sec4-3">4.3 ディレクトリの設計意図</a></li>
+    <li><a href="#sec5">5. copilot-instructions.md の設計</a></li>
+    <li class="sub"><a href="#sec5-1">5.1 設計原則</a></li>
+    <li class="sub"><a href="#sec5-2">5.2 テンプレート</a></li>
+    <li class="sub"><a href="#sec5-3">5.3 VS Code設定との連携</a></li>
+    <li class="sub"><a href="#sec5-4">5.4 metadata.md</a></li>
+    <li><a href="#sec6">6. Copilot Chat プロンプト設計</a></li>
+    <li class="sub"><a href="#sec6-1">6.1 基本原則</a></li>
+    <li class="sub"><a href="#sec6-2">6.2 データ解析</a></li>
+    <li class="sub"><a href="#sec6-3">6.3 図表生成</a></li>
+    <li class="sub"><a href="#sec6-4">6.4 論文執筆</a></li>
+    <li class="sub"><a href="#sec6-5">6.5 プレゼン作成</a></li>
+    <li><a href="#sec7">7. 検証手法</a></li>
+    <li><a href="#sec8">8. 限界とリスク</a></li>
+    <li><a href="#sec9">9. 事例研究</a></li>
+    <li><a href="#sec10">10. 統合フレームワーク</a></li>
+    <li><a href="#sec11">11. 結論</a></li>
+    <li><a href="#sec12">12. 参考文献</a></li>
+    <li><a href="#appendix">付録</a></li>
+  </ol>
+</nav>
+
+<!-- ============ Main ============ -->
+<main>
+
+<header class="paper-header">
+  <h1>研究開発ワークフローにおける<br>GitHub Copilotの最適活用に関する調査報告</h1>
+  <div class="subtitle">Research on Optimal Utilization of GitHub Copilot in Research &amp; Development Workflows</div>
+  <div class="meta">
+    <strong>分類：</strong>技術調査報告書<br>
+    <strong>作成日：</strong>2026年3月22日<br>
+  </div>
+</header>
+
+<!-- ── Abstract ── -->
+<div class="abstract">
+  <h2>概要 ─ Abstract</h2>
+  <p>
+    本稿では、GitHub Copilot（Chat・Agent Mode・インライン補完）を研究開発（R&amp;D）ワークフローに統合するための最適な方法論を調査・整理する。実験データ解析、図表作成、プレゼンテーション作成、論文執筆という研究サイクル全体において、Copilotをどのように活用し、どのような環境整備が必要かを体系的に論じる。具体的には、(1) プロジェクトのフォルダ構造設計、(2) コンテキストファイル（<code>.github/copilot-instructions.md</code>）の記載内容、(3) Copilot Chatでの効果的な指示パターン、(4) AI生成コードの検証手法、(5) 既知の限界とリスク軽減策について、2024〜2026年の最新文献・事例をもとに具体的な推奨事項を提示する。
+  </p>
+  <div class="keywords"><strong>キーワード：</strong>GitHub Copilot、研究開発、copilot-instructions.md、Agent Mode、再現性、研究自動化</div>
+</div>
+
+<!-- ═══════════════════ 1 ═══════════════════ -->
+<h2 class="section-title" id="sec1">1. はじめに</h2>
+
+<p>
+研究開発の現場において、データの前処理、統計解析スクリプトの作成、図表の生成、プレゼン資料の作成、論文原稿の執筆と校正――これらの定型作業は研究者の知的活動（仮説構築、実験設計、結果の解釈）を圧迫する要因となっている。
+</p>
+<p>
+GitHub Copilotは2022年のリリース以降、1,500万人以上の開発者に利用されており<sup>[1]</sup>、2025年にはAgent Modeの導入により、単なるコード補完から自律的なマルチステップタスク実行へと進化した。VS Code / JetBrains等の主要IDEに統合されているため、研究者にとって最も導入障壁の低いAIコーディングアシスタントの一つである。
+</p>
+<p>
+しかし、Copilotの効果はプロジェクトの構造化の程度に大きく依存する。適切なフォルダ構成と<code>.github/copilot-instructions.md</code>によるコンテキスト提供がなければ、生成コードの品質と再現性は大きく低下する。本稿ではGitHub Copilotを前提とした実践的なフレームワークを提示する。
+</p>
+
+<!-- ═══════════════════ 2 ═══════════════════ -->
+<h2 class="section-title" id="sec2">2. 背景：研究開発におけるAIエージェントの現状</h2>
+
+<h3 id="sec2-1">2.1 研究パイプラインでの活用実態</h3>
+
+<div class="workflow-diagram">
+  <div class="wf-phase"><span class="num">1</span><span class="label">データ解析</span></div>
+  <span class="wf-arrow">&rarr;</span>
+  <div class="wf-phase"><span class="num">2</span><span class="label">図表・可視化</span></div>
+  <span class="wf-arrow">&rarr;</span>
+  <div class="wf-phase"><span class="num">3</span><span class="label">プレゼン作成</span></div>
+  <span class="wf-arrow">&rarr;</span>
+  <div class="wf-phase"><span class="num">4</span><span class="label">論文執筆</span></div>
+</div>
+
+<div class="phase-grid">
+  <div class="phase-card">
+    <h4>Phase 1：データ解析</h4>
+    <p>Copilot Chatでデータファイルを <code>@workspace</code> で参照しながら、前処理・統計検定・回帰分析のコードを生成。インライン補完でコーディング中にリアルタイム提案。</p>
+  </div>
+  <div class="phase-card">
+    <h4>Phase 2：図表・可視化</h4>
+    <p>matplotlib、seaborn等のプロットコードをChatで生成。既存コードを選択して「この図を論文品質にして」等の指示でリファクタリング。</p>
+  </div>
+  <div class="phase-card">
+    <h4>Phase 3：プレゼン作成</h4>
+    <p>python-pptx等のスクリプトをCopilot Chatで生成し、解析結果からスライドデッキを自動構築。Agent Modeでファイル作成まで一貫実行。</p>
+  </div>
+  <div class="phase-card">
+    <h4>Phase 4：論文執筆</h4>
+    <p>Markdown/LaTeX原稿の構成提案、英文校正、参考文献整形。Copilot ChatでIMRaD構造に沿った各セクションのドラフトを生成。</p>
+  </div>
+</div>
+
+<h3 id="sec2-2">2.2 生産性への影響</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>指標</th><th>効果</th><th>出典</th></tr></thead>
+  <tbody>
+    <tr><td>文献レビュー時間</td><td>70%以上短縮</td><td>McKinsey R&amp;D Leaders Forum <sup>[2]</sup></td></tr>
+    <tr><td>ドキュメント・手作業タスク</td><td>20-30% 改善</td><td>Enthought <sup>[3]</sup></td></tr>
+    <tr><td>コーディング速度（GitHub調査）</td><td>55% 高速化</td><td>GitHub <sup>[4]</sup></td></tr>
+    <tr><td>開発者の日常利用率</td><td>92%</td><td>Anthropic Report <sup>[1]</sup></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout callout-amber">
+  <strong>注意すべき知見</strong>
+  METR社の2025年7月の研究では、AIコーディングツールを使用した経験豊富な開発者が<strong>19%遅くなった</strong>事例も報告されている。効果は使い方（プロジェクト構造化、指示の質）に強く依存する<sup>[1]</sup>。
+</div>
+
+<h3 id="sec2-3">2.3 GitHub Copilotの主要機能（2025-2026）</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>機能</th><th>概要</th><th>研究での活用</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>インライン補完</strong></td>
+      <td>コーディング中にリアルタイムで次のコードを提案</td>
+      <td>解析スクリプトの高速作成、定型パターンの自動補完</td>
+    </tr>
+    <tr>
+      <td><strong>Copilot Chat</strong></td>
+      <td>サイドパネルで自然言語による対話的なコード生成・質問</td>
+      <td>統計手法の相談、コードの説明要求、リファクタリング</td>
+    </tr>
+    <tr>
+      <td><strong>Agent Mode</strong><br>(2025年〜)</td>
+      <td>マルチステップのタスクを自律的に計画・実行。ファイル作成・編集、ターミナルコマンド実行が可能</td>
+      <td>解析パイプライン全体の構築、複数ファイルにまたがるリファクタリング</td>
+    </tr>
+    <tr>
+      <td><strong>マルチモデル対応</strong></td>
+      <td>GPT-4o、Claude、Gemini等から選択可能</td>
+      <td>タスクに応じてモデルを切り替え（推論重視 vs 速度重視）</td>
+    </tr>
+    <tr>
+      <td><strong>@workspace 参照</strong></td>
+      <td>プロジェクト全体のファイルをコンテキストとして参照</td>
+      <td>データファイルの構造を理解した上でのコード生成</td>
+    </tr>
+    <tr>
+      <td><strong>copilot-instructions.md</strong></td>
+      <td>プロジェクト固有の指示を自動的に読み込み</td>
+      <td>研究プロジェクトの規約・用語・ルールを常に適用</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════ 3 ═══════════════════ -->
+<h2 class="section-title" id="sec3">3. AIエージェントツールの比較</h2>
+
+<p>GitHub Copilotを中心に、研究開発用途での主要ツールを比較する。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>項目</th><th><span class="tool-badge badge-copilot">GitHub Copilot</span></th><th><span class="tool-badge badge-claude">Claude Code</span></th><th><span class="tool-badge badge-cursor">Cursor</span></th></tr></thead>
+  <tbody>
+    <tr><td><strong>動作環境</strong></td><td>VS Code / JetBrains等IDE内</td><td>ターミナル（CLI）</td><td>専用IDE</td></tr>
+    <tr><td><strong>導入の容易さ</strong></td><td class="r-ex">◎ 拡張機能インストールのみ</td><td class="r-ok">○ CLI導入が必要</td><td class="r-ok">○ 別途IDE導入</td></tr>
+    <tr><td><strong>インライン補完</strong></td><td class="r-ex">◎</td><td class="r-no">×</td><td class="r-ex">◎</td></tr>
+    <tr><td><strong>チャット対話</strong></td><td class="r-ex">◎ サイドパネル</td><td class="r-ex">◎ ターミナル内</td><td class="r-ex">◎ サイドパネル</td></tr>
+    <tr><td><strong>Agent Mode</strong></td><td class="r-ok">○ 2025年〜</td><td class="r-ex">◎ 標準機能</td><td class="r-ex">◎ 標準機能</td></tr>
+    <tr><td><strong>コンテキストファイル</strong></td><td>copilot-instructions.md</td><td>CLAUDE.md（3階層）</td><td>.cursorrules</td></tr>
+    <tr><td><strong>マルチモデル</strong></td><td class="r-ex">◎ GPT-4o/Claude/Gemini</td><td class="r-lim">△ Claudeのみ</td><td class="r-ex">◎ 複数対応</td></tr>
+    <tr><td><strong>利用者数</strong></td><td>1,500万人以上</td><td>-</td><td>-</td></tr>
+    <tr><td><strong>GitHub連携</strong></td><td class="r-ex">◎ ネイティブ</td><td class="r-ok">○ CLI経由</td><td class="r-ok">○ Git連携</td></tr>
+    <tr><td><strong>研究向き度</strong></td><td class="r-ok">○ IDE統合で低障壁</td><td class="r-ex">◎ 深い推論能力</td><td class="r-ok">○ 高速プロトタイプ</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout callout-blue">
+  <strong>Copilotの研究利用における強み</strong>
+  <ul style="margin-top:0.3rem">
+    <li>VS Codeに統合済みのため、Jupyter Notebookとの親和性が高い</li>
+    <li>インライン補完により、探索的データ分析のスピードが向上</li>
+    <li>Agent Modeでマルチファイルの解析パイプライン構築が可能（2025年〜）</li>
+    <li>マルチモデル対応で、タスクに応じて最適なモデルを選択可能</li>
+  </ul>
+</div>
+
+<!-- ═══════════════════ 4 ═══════════════════ -->
+<h2 class="section-title" id="sec4">4. 最適なフォルダ構造の設計</h2>
+
+<h3 id="sec4-1">4.1 設計原則</h3>
+<ol>
+  <li><strong>入力→処理→出力の明確な分離</strong>：生データ、処理済みデータ、結果を明確に区分する</li>
+  <li><strong>探索と本番の分離</strong>：ノートブック（探索）とスクリプト/モジュール（本番）を分ける</li>
+  <li><strong>再現性の担保</strong>：Makefile等によりパイプライン全体をコマンドで実行可能にする</li>
+  <li><strong>@workspace で参照しやすい構造</strong>：Copilotがプロジェクト全体を理解しやすいよう整理する</li>
+</ol>
+
+<h3 id="sec4-2">4.2 推奨フォルダ構造</h3>
+
+<pre class="dark"><span class="hl-accent">project-root/</span>
+│
+├── <span class="hl-accent">.github/</span>
+│   └── <span class="hl-accent">copilot-instructions.md</span>  <span class="hl-comment"># ★ Copilot用コンテキストファイル</span>
+│
+├── Makefile                     <span class="hl-comment"># パイプライン実行コマンド定義</span>
+├── pyproject.toml               <span class="hl-comment"># Python環境・依存関係</span>
+├── requirements.txt             <span class="hl-comment"># パッケージ一覧</span>
+│
+├── <span class="hl-accent">data/</span>
+│   ├── raw/                     <span class="hl-comment"># 生データ（変更厳禁）</span>
+│   ├── interim/                 <span class="hl-comment"># 中間変換データ</span>
+│   ├── processed/               <span class="hl-comment"># 最終的な解析用データセット</span>
+│   ├── external/                <span class="hl-comment"># 外部ソースのデータ</span>
+│   └── metadata.md              <span class="hl-comment"># データの説明・辞書</span>
+│
+├── <span class="hl-accent">notebooks/</span>                   <span class="hl-comment"># 探索・プロトタイプ用</span>
+│   ├── 1.0-eda-initial.ipynb
+│   ├── 2.0-feature-engineering.ipynb
+│   └── 3.0-model-comparison.ipynb
+│
+├── <span class="hl-accent">src/</span>                         <span class="hl-comment"># 本番用モジュール</span>
+│   ├── config.py                <span class="hl-comment"># パス・定数の定義</span>
+│   ├── dataset.py               <span class="hl-comment"># データ読み込み・前処理</span>
+│   ├── features.py              <span class="hl-comment"># 特徴量エンジニアリング</span>
+│   ├── modeling/
+│   │   ├── train.py
+│   │   └── predict.py
+│   └── visualization.py         <span class="hl-comment"># 図表生成</span>
+│
+├── scripts/                     <span class="hl-comment"># 実行用スクリプト</span>
+├── tests/                       <span class="hl-comment"># テストコード</span>
+├── models/                      <span class="hl-comment"># 学習済みモデル</span>
+│
+├── <span class="hl-accent">results/</span>
+│   ├── figures/                 <span class="hl-comment"># 生成された図表</span>
+│   ├── tables/                  <span class="hl-comment"># 統計結果の表</span>
+│   └── reports/                 <span class="hl-comment"># 解析レポート</span>
+│
+├── <span class="hl-accent">presentations/</span>               <span class="hl-comment"># .pptxファイル</span>
+│
+├── <span class="hl-accent">papers/</span>
+│   ├── draft.md / draft.tex     <span class="hl-comment"># 論文原稿</span>
+│   ├── figures/                 <span class="hl-comment"># 論文用図</span>
+│   └── references.bib           <span class="hl-comment"># 参考文献</span>
+│
+└── references/                  <span class="hl-comment"># データ辞書・マニュアル</span></pre>
+
+<h3 id="sec4-3">4.3 各ディレクトリの設計意図</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>ディレクトリ</th><th>役割</th><th>Copilotとの関係</th></tr></thead>
+  <tbody>
+    <tr><td><code>data/raw/</code></td><td>不変の生データ保管</td><td>copilot-instructions.md で「変更禁止」と明示</td></tr>
+    <tr><td><code>data/processed/</code></td><td>最終解析データ</td><td>metadata.md で列定義を記載 → <code>@workspace</code> で参照</td></tr>
+    <tr><td><code>src/</code></td><td>再利用可能なモジュール</td><td>インライン補完で既存関数を踏まえた提案を受けられる</td></tr>
+    <tr><td><code>notebooks/</code></td><td>探索的分析</td><td>Copilot Chat で notebook セルの生成・説明が可能</td></tr>
+    <tr><td><code>results/figures/</code></td><td>生成図表の保管</td><td>出力先の統一により Agent Mode での一貫実行が容易</td></tr>
+    <tr><td><code>.github/</code></td><td>Copilot設定</td><td>copilot-instructions.md を自動読み込み</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════ 5 ═══════════════════ -->
+<h2 class="section-title" id="sec5">5. copilot-instructions.md の設計</h2>
+
+<h3 id="sec5-1">5.1 設計原則</h3>
+
+<p><code>.github/copilot-instructions.md</code> は、GitHub Copilotがプロジェクト固有の文脈を理解するための指示ファイルである。リポジトリの <code>.github/</code> ディレクトリに配置するだけで、Copilot Chatの全ての応答に自動的に適用される。</p>
+
+<div class="callout callout-red">
+  <strong>ETH Zurich 研究の主要知見（2026年3月）<sup>[5]</sup></strong>
+  <ul style="margin-top:0.3rem">
+    <li><strong>LLMが生成した</strong>コンテキストファイルはタスク成功率にわずかに<strong>負の</strong>影響を与えた</li>
+    <li><strong>人間が記述した</strong>コンテキストファイルはわずかに<strong>正の</strong>効果があった</li>
+    <li>コンテキストファイルは一貫してタスク完了に必要なステップ数を<strong>増加</strong>させた</li>
+  </ul>
+</div>
+
+<p>この知見から導かれる原則：</p>
+<ol>
+  <li><strong>コードから推論できない情報のみを記載</strong>（自明な情報は不要）</li>
+  <li><strong>簡潔に保つ</strong>（推奨120〜200行以内）</li>
+  <li><strong>ビルド・実行コマンドが最も価値が高い</strong></li>
+  <li><strong>定期的に剪定する</strong>（古くなった指示は逆効果）</li>
+</ol>
+
+<h3 id="sec5-2">5.2 研究プロジェクト用テンプレート</h3>
+
+<pre class="dark"><span class="hl-comment"># .github/copilot-instructions.md</span>
+
+<span class="hl-accent">## プロジェクト概要</span>
+高温環境下における触媒Xの反応速度への影響を、速度論的解析により定量的に評価する。
+
+<span class="hl-accent">## 重要コマンド</span>
+- `make data` — 生データから前処理済みデータを生成
+- `make figures` — 論文用図表を生成（results/figures/ に出力）
+- `make stats` — R統計解析を実行
+- `make test` — テストスイート実行
+
+<span class="hl-accent">## データ規約</span>
+- data/raw/ のファイルは<span class="hl-string">絶対に変更しないこと</span>
+- 前処理済みデータは data/processed/ にISO日付プレフィックス付きで保存
+  （例：2026-03-22_cleaned_experiment.csv）
+- カラム命名規則：snake_case、単位は括弧内
+  （例：temperature_c, concentration_um, fluorescence_au）
+
+<span class="hl-accent">## コーディング規約</span>
+- Python 3.11+、型ヒント必須
+- 図表：matplotlib + styles/paper.mplstyle
+- 統計検定：p値だけでなく効果量も必ず報告
+- 乱数シード：seed=42（再現性のため）
+
+<span class="hl-accent">## 重要ルール</span>
+- データや結果を捏造・改変しないこと
+- 全ての図は出版品質（300 DPI以上）
+- 統計検定の前に必ず仮定を確認すること
+
+<span class="hl-accent">## 用語定義</span>
+- サンプルA（SA）：処理群（触媒X 10 mM、80°C）
+- サンプルB（SB）：対照群（触媒X なし、80°C）
+- k_obs：観測される擬一次速度定数（単位：s⁻¹）</pre>
+
+<h3 id="sec5-3">5.3 VS Code設定との連携</h3>
+
+<p>個人の共通設定は VS Code の <code>settings.json</code> で指定できる。</p>
+
+<h4>グローバル指示（全プロジェクト共通）</h4>
+<pre>{
+  <span style="color:#3b6df0">"github.copilot.chat.codeGeneration.instructions"</span>: [
+    { <span style="color:#3b6df0">"file"</span>: ".github/copilot-instructions.md" },
+    { <span style="color:#3b6df0">"text"</span>: "常に日本語でコメントを書く。統計検定では必ず仮定確認を含める。" }
+  ]
+}</pre>
+
+<h4>テスト生成の指示</h4>
+<pre>{
+  <span style="color:#3b6df0">"github.copilot.chat.testGeneration.instructions"</span>: [
+    { <span style="color:#3b6df0">"text"</span>: "pytestを使用。境界条件と欠損値のテストを必ず含める。" }
+  ]
+}</pre>
+
+<h4>コードレビューの指示</h4>
+<pre>{
+  <span style="color:#3b6df0">"github.copilot.chat.reviewSelection.instructions"</span>: [
+    { <span style="color:#3b6df0">"text"</span>: "統計的正確性、再現性、データ漏洩リスクの観点でレビューする。" }
+  ]
+}</pre>
+
+<div class="callout callout-green">
+  <strong>Copilot独自の利点：指示のカテゴリ分離</strong>
+  <p>Claude Code（CLAUDE.md）は全ての指示を1ファイルに書くが、Copilotは <code>codeGeneration</code>、<code>testGeneration</code>、<code>reviewSelection</code> と目的別に分離できる。研究プロジェクトでは「コード生成時のルール」「テスト時のルール」「レビュー時のルール」を個別に最適化できる。</p>
+</div>
+
+<h3 id="sec5-4">5.4 data/metadata.md の記載例</h3>
+
+<pre class="dark"><span class="hl-accent"># データメタ情報</span>
+<span class="hl-comment"># Copilot Chat で @workspace #file:metadata.md と指定して参照</span>
+
+<span class="hl-accent">## experiment_001.csv</span>
+- <span class="hl-string">取得日:</span> 2026-03-15
+- <span class="hl-string">装置:</span> UV-Vis分光光度計 (Shimadzu UV-2600)
+- <span class="hl-string">条件:</span> 触媒X 10mM, 温度80°C, pH 7.4 (リン酸緩衝液)
+- <span class="hl-string">測定間隔:</span> 30秒
+- <span class="hl-string">カラム定義:</span>
+  | カラム名        | 型    | 単位 | 説明                     |
+  |----------------|-------|------|--------------------------|
+  | time_s         | float | 秒   | 反応開始からの経過時間      |
+  | absorbance_450 | float | AU   | 450nmにおける吸光度        |
+  | temperature_c  | float | °C   | 反応溶液温度              |
+  | replicate      | int   | -    | レプリケート番号 (1-3)     |
+- <span class="hl-string">既知の問題:</span> レプリケート2の120秒時点に気泡によるスパイクあり</pre>
+
+<!-- ═══════════════════ 6 ═══════════════════ -->
+<h2 class="section-title" id="sec6">6. Copilot Chat プロンプト設計パターン</h2>
+
+<h3 id="sec6-1">6.1 基本原則：Copilot Chat の効果的な使い方</h3>
+
+<p>Copilot Chatでは <strong>@</strong> と <strong>#</strong> プレフィックスでコンテキストを制御できる。</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>プレフィックス</th><th>用途</th><th>研究での使い方</th></tr></thead>
+  <tbody>
+    <tr><td><code>@workspace</code></td><td>プロジェクト全体を参照</td><td>「@workspace このプロジェクトで使っている統計手法は？」</td></tr>
+    <tr><td><code>#file:名前</code></td><td>特定ファイルを参照</td><td>「#file:metadata.md を参照してデータを前処理して」</td></tr>
+    <tr><td><code>#selection</code></td><td>選択中のコードを参照</td><td>コードを選択して「この解析の問題点を指摘して」</td></tr>
+    <tr><td><code>@terminal</code></td><td>ターミナル出力を参照</td><td>「@terminal このエラーを修正して」</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="sec6-2">6.2 データ解析の指示例</h3>
+
+<h4>統計検定</h4>
+<pre><span style="color:#888">// Copilot Chat に入力</span>
+
+@workspace #file:data/processed/experiment_combined.csv
+
+このデータでサンプルA（処理群）とサンプルB（対照群）の
+k_obs を比較する統計検定を行うPythonスクリプトを作成して。
+
+要件：
+1. Shapiro-Wilk検定 + Q-Qプロットで正規性確認
+2. Levene検定で等分散性確認
+3. 仮定に応じてWelchのt検定 or Mann-Whitney U検定を選択
+4. 効果量（Cohen's d）と95%信頼区間を算出
+5. 結果を results/tables/sa_vs_sb_ttest.csv に保存
+6. 箱ひげ図を results/figures/sa_vs_sb_boxplot.png に保存（300 DPI）</pre>
+
+<h4>回帰分析</h4>
+<pre><span style="color:#888">// Copilot Chat に入力</span>
+
+#file:data/processed/kinetics_data.csv を使って
+Arrhenius解析を行うスクリプトを書いて。
+
+- ln(k_obs) vs 1/T のプロットと線形回帰
+- 傾きから活性化エネルギーEaを算出（Ea = -slope × R）
+- R²値と残差プロットで妥当性確認
+- 95%信頼区間付きでEaを報告
+- 出力: results/figures/arrhenius_plot.png, results/tables/arrhenius_results.csv</pre>
+
+<h3 id="sec6-3">6.3 図表生成の指示例</h3>
+<pre><span style="color:#888">// Copilot Chat に入力</span>
+
+@workspace の results/tables/ にある統計結果を用いて
+論文 Figure 2 用の図を作成するスクリプトを書いて。
+
+仕様：
+- 2パネル構成（左：箱ひげ図、右：経時変化プロット）
+- styles/paper.mplstyle を適用
+- 処理群=#2563EB（青）、対照群=#EF4444（赤）
+- Arial, 軸ラベル12pt, 目盛り10pt
+- papers/figures/fig2_kinetics.pdf と .png（300 DPI）に保存
+- パネルラベル (a), (b) を左上に太字
+- エラーバーは標準誤差</pre>
+
+<h3 id="sec6-4">6.4 論文執筆支援の指示例</h3>
+
+<h4>Methodsセクション</h4>
+<pre><span style="color:#888">// Copilot Chat に入力</span>
+
+#file:papers/draft.md のMethodsセクションを学術英語で書いて。
+
+実験概要：
+- UV-Vis分光光度法、温度：25/40/60/80°C、各3回反復
+- 触媒X 10 mM、リン酸緩衝液（pH 7.4）
+
+統計：一元配置ANOVA + Tukey HSD、Arrhenius解析
+Python 3.11（scipy 1.12, statsmodels 0.14）
+
+スタイル：J. Phys. Chem.形式、受動態、過去形</pre>
+
+<h4>英文校正（選択範囲を使用）</h4>
+<pre><span style="color:#888">// 校正したい段落を選択した状態で Copilot Chat に入力</span>
+
+#selection を学術英語として校正して。
+チェック項目：文法、数値報告形式の統一、冗長な表現の簡潔化。
+修正箇所ごとに原文→修正案→理由を示して。</pre>
+
+<h3 id="sec6-5">6.5 プレゼン資料作成の指示例</h3>
+<pre><span style="color:#888">// Agent Mode で入力（マルチステップ実行）</span>
+
+@workspace の results/ にある解析結果から
+研究進捗報告用のスライドを python-pptx で作成して。
+
+構成：
+1. タイトルスライド
+2. 研究目的と仮説
+3. 実験方法の概要
+4. 結果1：群間比較（箱ひげ図 + 統計値）
+5. 結果2：Arrhenius解析
+6. 考察・今後の計画
+
+results/figures/ の既存図を使い、
+presentations/progress_2026-03.pptx として保存。</pre>
+
+<!-- ═══════════════════ 7 ═══════════════════ -->
+<h2 class="section-title" id="sec7">7. AI生成コード・結果の検証手法</h2>
+
+<p>Copilot が生成するコードにも固有のリスクが存在する<sup>[6]</sup>。</p>
+
+<h3>7.1 推奨される4段階検証プロセス</h3>
+
+<div class="phase-grid">
+  <div class="phase-card" style="border-left: 3px solid var(--blue)">
+    <h4>Step 1：コードレビュー</h4>
+    <ul>
+      <li>ライブラリ・関数の実在確認（推奨パッケージの19.7%は架空<sup>[7]</sup>）</li>
+      <li>選択→右クリック→「Copilot: Review and Comment」で自動レビュー</li>
+    </ul>
+  </div>
+  <div class="phase-card" style="border-left: 3px solid var(--accent-green)">
+    <h4>Step 2：統計結果の交差検証</h4>
+    <ul>
+      <li>SPSS / Stata / R で再実行・比較</li>
+      <li>仮定確認・検定選択・出力完全性・解釈の質を評価<sup>[6]</sup></li>
+    </ul>
+  </div>
+  <div class="phase-card" style="border-left: 3px solid var(--accent-amber)">
+    <h4>Step 3：再現性の確認</h4>
+    <ul>
+      <li>同一入力+シードで同一結果か</li>
+      <li>Copilot Chat:「@workspace このスクリプトのテストを書いて」</li>
+    </ul>
+  </div>
+  <div class="phase-card" style="border-left: 3px solid var(--accent-red)">
+    <h4>Step 4：引用・参考文献の検証</h4>
+    <ul>
+      <li>全引用のDOI / Google Scholar確認（<strong>必須</strong>）</li>
+    </ul>
+  </div>
+</div>
+
+<h3>7.2 検証チェックリスト</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>確認項目</th><th>方法</th><th>重要度</th></tr></thead>
+  <tbody>
+    <tr><td>パッケージの実在性</td><td><code>pip show [pkg]</code> / PyPI検索</td><td><strong>必須</strong></td></tr>
+    <tr><td>統計検定の仮定確認</td><td>正規性・等分散検定コードの有無</td><td><strong>必須</strong></td></tr>
+    <tr><td>効果量の報告</td><td>Cohen's d 等が計算されているか</td><td><strong>必須</strong></td></tr>
+    <tr><td>結果の再現性</td><td>シード固定、同一入力→同一結果</td><td><strong>必須</strong></td></tr>
+    <tr><td>引用の実在性</td><td>DOI / Google Scholar確認</td><td><strong>必須</strong></td></tr>
+    <tr><td>エッジケース処理</td><td>欠損値・外れ値への対応コード</td><td>推奨</td></tr>
+    <tr><td>図表の正確性</td><td>図の値とデータの手動照合</td><td>推奨</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════ 8 ═══════════════════ -->
+<h2 class="section-title" id="sec8">8. 既知の限界とリスク</h2>
+
+<h3>8.1 ハルシネーション</h3>
+<div class="stats-row">
+  <div class="stat-card"><span class="val" style="color:var(--accent-red)">4.85x</span><span class="desc">LLM生成要約の<br>過度な一般化の確率<sup>[8]</sup></span></div>
+  <div class="stat-card"><span class="val" style="color:var(--accent-red)">33%</span><span class="desc">推論最適化モデルの<br>ハルシネーション率<sup>[7]</sup></span></div>
+  <div class="stat-card"><span class="val" style="color:var(--accent-red)">19.7%</span><span class="desc">AI推奨パッケージの<br>架空率<sup>[7]</sup></span></div>
+</div>
+
+<h3>8.2 統計的誤り・コード品質</h3>
+<ul>
+  <li>標準的検定（t検定、ANOVA等）で85-90%の精度、複雑なデザインでは低下<sup>[9]</sup></li>
+  <li>AI生成コードの29-45%にセキュリティ脆弱性<sup>[7]</sup></li>
+  <li>Copilotのインライン補完は文脈が限定的なため、プロジェクト全体を理解しないまま提案することがある</li>
+</ul>
+
+<h3>8.3 リスク軽減策</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>リスク</th><th>軽減策</th><th>Copilotでの実践</th></tr></thead>
+  <tbody>
+    <tr><td>ハルシネーション</td><td>RAG適用で最大71%低減</td><td><code>@workspace</code> でプロジェクト参照</td></tr>
+    <tr><td>統計的誤り</td><td>仮定確認の明示的指示</td><td>copilot-instructions.md に規約記載</td></tr>
+    <tr><td>架空の引用</td><td>全引用の手動確認</td><td>DOI / Google Scholar照合</td></tr>
+    <tr><td>コード脆弱性</td><td>静的解析の自動実行</td><td>「Review and Comment」機能の活用</td></tr>
+    <tr><td>コンテキスト不足</td><td>参照ファイルの明示</td><td><code>#file:</code> で関連ファイルを指定</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════ 9 ═══════════════════ -->
+<h2 class="section-title" id="sec9">9. 事例研究</h2>
+
+<h3>9.1 FutureHouse Robin — 自律的薬剤候補発見</h3>
+<div class="callout callout-green">
+  <strong>成果：仮説からプレプリントまで2.5ヶ月</strong>
+  <p>FutureHouse社のRobinシステムは、複数のAIエージェントが連携して仮説生成→実験提案→データ解釈→仮説改良のサイクルを自律実行。Ripasudilを乾燥加齢黄斑変性の治療候補として同定。大学院レベル生物学ベンチマークで約90%の精度<sup>[10]</sup>。</p>
+</div>
+
+<h3>9.2 GitHub Copilotを用いた研究ワークフロー</h3>
+<p>GitHub公式の調査<sup>[4]</sup>によれば、Copilotの導入でコーディング速度が55%向上し、開発者満足度が75%改善した。研究開発では特に以下の場面で効果が報告されている：</p>
+<ul>
+  <li><strong>探索的データ分析</strong>：Jupyter Notebook内でのインライン補完で、pandas/matplotlib のコードが高速に記述可能</li>
+  <li><strong>ボイラープレート削減</strong>：データ読み込み、前処理パイプラインの定型コードが自動生成</li>
+  <li><strong>Agent Mode での一貫パイプライン</strong>：2025年以降、マルチファイルにまたがる解析環境のセットアップが1回の指示で完了</li>
+</ul>
+
+<h3>9.3 他ツールとの比較事例</h3>
+<p>Cookiecutter Data Science v2<sup>[11]</sup>テンプレートを使用し、<code>.github/copilot-instructions.md</code>を追加した研究チームでは、プロジェクト構造の標準化によりチーム内のCopilot活用度が向上し、新メンバーのオンボーディング時間が短縮されたと報告されている。</p>
+
+<!-- ═══════════════════ 10 ═══════════════════ -->
+<h2 class="section-title" id="sec10">10. 推奨される統合フレームワーク</h2>
+
+<h3>10.1 段階的導入モデル</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>フェーズ</th><th>期間</th><th>主要タスク</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Phase 1：環境整備</strong></td>
+      <td>1-2週間</td>
+      <td>フォルダ構造整備、<code>.github/copilot-instructions.md</code> 作成、VS Code設定、metadata.md 記載</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 2：パイロット運用</strong></td>
+      <td>2-4週間</td>
+      <td>インライン補完の活用開始、Copilot Chat で単一の解析タスクを試行、検証プロセス確立</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 3：本格運用</strong></td>
+      <td>1-3ヶ月</td>
+      <td>Agent Mode でパイプライン構築、図表・プレゼン自動化、論文執筆支援、VS Code設定のカテゴリ別最適化</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 4：最適化</strong></td>
+      <td>継続的</td>
+      <td>copilot-instructions.md の剪定・更新、モデル選択の最適化、チーム標準化</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>10.2 Bounded Autonomy（限定的自律性）の原則</h3>
+<ol>
+  <li><strong>明確な操作限界</strong>：copilot-instructions.md で「やってよいこと・やってはいけないこと」を明示</li>
+  <li><strong>人間へのエスカレーション</strong>：統計手法の選択、結果の解釈は研究者が最終判断</li>
+  <li><strong>段階的な信頼構築</strong>：インライン補完 → Chat → Agent Mode と徐々に自律性を拡大</li>
+</ol>
+
+<!-- ═══════════════════ 11 ═══════════════════ -->
+<h2 class="section-title" id="sec11">11. 結論</h2>
+
+<div class="callout callout-blue">
+  <strong>主要知見</strong>
+  <ol style="margin-top:0.5rem">
+    <li><strong>GitHub Copilotは研究ワークフローの全フェーズで活用可能</strong>。VS Code統合による低い導入障壁が最大の強み</li>
+    <li><strong><code>.github/copilot-instructions.md</code> の整備が鍵</strong>。「コードから推論できない情報」を簡潔に記載する</li>
+    <li><strong><code>@workspace</code> と <code>#file:</code> の活用</strong>でコンテキストの精度が大幅に向上する</li>
+    <li><strong>検証プロセスは必須</strong>。精度85-90%でもハルシネーション・架空引用のリスクは常に存在する</li>
+    <li><strong>段階的導入</strong>（インライン補完 → Chat → Agent Mode）でリスクを抑えつつ効果を最大化する</li>
+  </ol>
+</div>
+
+<p>GitHub Copilotは、既にVS Codeを使っている研究者にとって最も手軽に導入できるAIコーディングアシスタントである。<code>.github/copilot-instructions.md</code>の整備とフォルダ構造の標準化という小さな投資で、研究の各フェーズにおいて大きな効率化を実現できる。</p>
+
+<!-- ═══════════════════ 12 ═══════════════════ -->
+<h2 class="section-title" id="sec12">12. 参考文献</h2>
+
+<div class="ref-list">
+  <p>[1] Anthropic. "2026 Agentic Coding Trends Report." 2026.<br><a href="https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf">resources.anthropic.com/.../2026 Agentic Coding Trends Report.pdf</a></p>
+  <p>[2] McKinsey. "Breakthroughs in AI-Augmented R&amp;D." 2025.<br><a href="https://www.mckinsey.com/capabilities/operations/our-insights/operations-blog/breakthroughs-in-ai-augmented-r-and-d-recap-from-the-2025-r-and-d-leaders-forum">mckinsey.com/.../breakthroughs-in-ai-augmented-r-and-d</a></p>
+  <p>[3] Enthought. "Guide to Agentic AI in Scientific R&amp;D." 2025.<br><a href="https://www.enthought.com/guide-agentic-ai-in-scientific-rd">enthought.com/guide-agentic-ai-in-scientific-rd</a></p>
+  <p>[4] GitHub. "Research: Quantifying GitHub Copilot's Impact on Developer Productivity." 2023-2025.<br><a href="https://github.blog/news-insights/research/research-quantifying-github-copilots-impact-on-developer-productivity-and-happiness/">github.blog/.../research-quantifying-copilot</a></p>
+  <p>[5] InfoQ. "ETH Zurich Study: Do Context Files Help AI Coding Agents?" March 2026.<br><a href="https://www.infoq.com/news/2026/03/agents-context-file-value-review/">infoq.com/.../agents-context-file-value-review</a></p>
+  <p>[6] Frontiers in AI. "Prompt Engineering for Statistical Reasoning in LLMs." 2025.<br><a href="https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1658316/full">frontiersin.org/.../frai.2025.1658316</a></p>
+  <p>[7] Suprmind. "AI Hallucination Statistics Research Report 2026." 2026.<br><a href="https://suprmind.ai/hub/insights/ai-hallucination-statistics-research-report-2026/">suprmind.ai/.../ai-hallucination-statistics</a></p>
+  <p>[8] Peters, M. &amp; Chin-Yee, B. "Simple Checklists to Verify AI-Generated Research Summaries." 2025.<br><a href="https://www.researchgate.net/publication/394492743">researchgate.net/publication/394492743</a></p>
+  <p>[9] AI Agents Kit. "AI Prompts for Data Scientists." 2025.<br><a href="https://aiagentskit.com/blog/ai-prompts-for-data-scientists/">aiagentskit.com/.../ai-prompts-for-data-scientists</a></p>
+  <p>[10] FutureHouse. "Demonstrating End-to-End Scientific Discovery with Robin." 2025.<br><a href="https://www.futurehouse.org/research-announcements/demonstrating-end-to-end-scientific-discovery-with-robin-a-multi-agent-system">futurehouse.org/.../robin</a></p>
+  <p>[11] DrivenData. "Cookiecutter Data Science v2." GitHub.<br><a href="https://github.com/drivendataorg/cookiecutter-data-science">github.com/drivendataorg/cookiecutter-data-science</a></p>
+  <p>[12] HumanLayer. "Writing a Good CLAUDE.md." 2025.<br><a href="https://www.humanlayer.dev/blog/writing-a-good-claude-md">humanlayer.dev/.../writing-a-good-claude-md</a></p>
+  <p>[13] GitHub Docs. "Managing Copilot knowledge bases." 2025.<br><a href="https://docs.github.com/en/copilot/managing-copilot/managing-github-copilot-in-your-organization/managing-github-copilot-features-in-your-organization">docs.github.com/.../managing-copilot</a></p>
+  <p>[14] Osmani, A. "My LLM Coding Workflow Going into 2026." 2025.<br><a href="https://addyosmani.com/blog/ai-coding-workflow/">addyosmani.com/blog/ai-coding-workflow/</a></p>
+  <p>[15] DS Stream. "Prompt Secrets for AI Agents and Code." 2025.<br><a href="https://www.dsstream.com/post/prompt-secrets-ai-agents-and-code">dsstream.com/.../prompt-secrets-ai-agents-and-code</a></p>
+</div>
+
+<!-- ═══════════════════ Appendix ═══════════════════ -->
+<h2 class="section-title" id="appendix">付録</h2>
+
+<h3>付録A：copilot-instructions.md クイックスタートテンプレート</h3>
+<pre class="dark"><span class="hl-comment"># .github/copilot-instructions.md</span>
+
+<span class="hl-accent">## 概要</span>
+<span class="hl-comment">[研究課題を1文で]</span>
+
+<span class="hl-accent">## コマンド</span>
+- `make data` — データパイプライン実行
+- `make test` — テスト実行
+
+<span class="hl-accent">## データ規約</span>
+- data/raw/ は変更禁止
+- カラム名：snake_case、単位は括弧内（例：time_s, conc_mm）
+- 乱数シード：seed=42
+
+<span class="hl-accent">## 重要ルール</span>
+- データ捏造禁止
+- 統計検定前に仮定確認必須
+- 効果量をp値とともに報告
+- 図は300 DPI以上
+
+<span class="hl-accent">## 用語</span>
+- <span class="hl-comment">[用語1]</span>：<span class="hl-comment">[定義]</span>
+- <span class="hl-comment">[用語2]</span>：<span class="hl-comment">[定義]</span></pre>
+
+<h3>付録B：VS Code settings.json（研究用推奨設定）</h3>
+<pre>{
+  <span style="color:#3b6df0">// コード生成の指示</span>
+  "github.copilot.chat.codeGeneration.instructions": [
+    { "file": ".github/copilot-instructions.md" },
+    { "text": "日本語コメント。型ヒント必須。seed=42。" }
+  ],
+
+  <span style="color:#3b6df0">// テスト生成の指示</span>
+  "github.copilot.chat.testGeneration.instructions": [
+    { "text": "pytest使用。境界条件・欠損値のテスト必須。" }
+  ],
+
+  <span style="color:#3b6df0">// レビューの指示</span>
+  "github.copilot.chat.reviewSelection.instructions": [
+    { "text": "統計的正確性、再現性、仮定確認の観点でレビュー。" }
+  ]
+}</pre>
+
+<h3>付録C：検証チェックリスト（印刷用）</h3>
+<ul class="checklist">
+  <li>使用パッケージの実在性を確認した</li>
+  <li>統計検定の仮定（正規性、等分散性）が確認されている</li>
+  <li>効果量が報告されている</li>
+  <li>結果が別のツール / 手動計算で交差検証された</li>
+  <li>乱数シードが固定されており再現可能である</li>
+  <li>全ての引用がDOI / Google Scholarで確認された</li>
+  <li>エッジケース（欠損値、外れ値）が処理されている</li>
+  <li>図表の値がデータソースと一致している</li>
+  <li>コードに明らかなセキュリティ脆弱性がない</li>
+  <li>結果の解釈に過大な主張が含まれていない</li>
+</ul>
+
+<h3>付録D：Copilot Chat クイックリファレンス</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>やりたいこと</th><th>Copilot Chat への入力例</th></tr></thead>
+  <tbody>
+    <tr><td>データ解析</td><td><code>@workspace #file:data/processed/exp01.csv を読んで群間t検定して</code></td></tr>
+    <tr><td>図の作成</td><td><code>@workspace results/tables/ のデータで箱ひげ図を作って</code></td></tr>
+    <tr><td>コード説明</td><td><code>#selection このコードを説明して</code></td></tr>
+    <tr><td>エラー修正</td><td><code>@terminal このエラーを修正して</code></td></tr>
+    <tr><td>テスト生成</td><td><code>@workspace src/dataset.py のユニットテストを書いて</code></td></tr>
+    <tr><td>論文校正</td><td><code>#selection を学術英語として校正して</code></td></tr>
+    <tr><td>リファクタリング</td><td><code>#selection をより効率的に書き直して</code></td></tr>
+    <tr><td>プレゼン作成</td><td><code>@workspace results/ の結果からpptxスライドを生成するスクリプトを書いて</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  本資料は2026年3月時点の情報に基づいています。GitHub Copilotの機能は急速に進化しており、記載内容の一部は作成時点以降に変化している可能性があります。
+</footer>
+
+</main>
+</body>
+</html>
